@@ -1,4 +1,4 @@
-name: Android CI
+name: Android CI and Release Candidate
 on:
   push:
     branches: [ main ]
@@ -23,10 +23,27 @@ jobs:
           gradle-version: '8.9'
       - name: Build debug APK
         run: gradle assembleDebug
-      - name: Upload debug APK
+      - name: Build release candidate APK
+        env:
+          TAGHVIM_STORE_FILE: ${{ secrets.TAGHVIM_STORE_FILE }}
+          TAGHVIM_STORE_PASSWORD: ${{ secrets.TAGHVIM_STORE_PASSWORD }}
+          TAGHVIM_KEY_ALIAS: ${{ secrets.TAGHVIM_KEY_ALIAS }}
+          TAGHVIM_KEY_PASSWORD: ${{ secrets.TAGHVIM_KEY_PASSWORD }}
+        run: gradle assembleRelease
+      - name: Report signing state
+        if: always()
+        run: |
+          if [ -n "${{ secrets.TAGHVIM_STORE_FILE }}" ] && [ -n "${{ secrets.TAGHVIM_KEY_ALIAS }}" ]; then
+            echo "Release signing credentials were provided."
+          else
+            echo "::warning::Release APK is unsigned. Configure TAGHVIM_STORE_FILE, TAGHVIM_STORE_PASSWORD, TAGHVIM_KEY_ALIAS and TAGHVIM_KEY_PASSWORD repository secrets for an installable signed release."
+          fi
+      - name: Upload APKs
         uses: actions/upload-artifact@v4
         with:
-          name: taghvim-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          name: taghvim-android-apks
+          path: |
+            app/build/outputs/apk/debug/*.apk
+            app/build/outputs/apk/release/*.apk
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
