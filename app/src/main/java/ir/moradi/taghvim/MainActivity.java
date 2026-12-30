@@ -172,10 +172,18 @@ public final class MainActivity extends Activity {
                 daysPanel.addView(row);
             }
         }else{
-            int first;
-            if(viewMode==1) first=Math.max(1,selectedDay-((calendar.get(Calendar.DAY_OF_WEEK)+5)%7));
-            else first=viewMode==2?selectedDay:1;
-            int count=viewMode==1?7:viewMode==2?1:max;
+            int first,offset=0;
+            if(viewMode==1){
+                calendar.set(Calendar.DAY_OF_MONTH,selectedDay);
+                offset=(calendar.get(Calendar.DAY_OF_WEEK)+5)%7;
+                first=selectedDay-offset;
+            }else if(viewMode==2) first=selectedDay;
+            else{
+                calendar.set(Calendar.DAY_OF_MONTH,1);
+                offset=calendar.get(Calendar.DAY_OF_WEEK)%7;
+                first=1-offset;
+            }
+            int count=viewMode==1?7:viewMode==2?1:viewMode==0?offset+max:max;
             int cols=viewMode==2?1:7;
             for(int base=0;base<count;base+=cols){
                 LinearLayout row=new LinearLayout(this);
