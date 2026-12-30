@@ -34,6 +34,8 @@ public final class MainActivity extends Activity {
     private LinearLayout root, daysPanel, eventsPanel;
     private TextView monthTitle, selectedLabel, todayLabel;
     private int selectedDay;
+    private int viewMode=0;
+    private LinearLayout viewControls, weekdayHeader;
     private static final int INK=Color.rgb(31,35,48), MUTED=Color.rgb(105,111,126);
     private static final int PURPLE=Color.rgb(103,80,164), SURFACE=Color.WHITE, BG=Color.rgb(247,247,251);
     private static final String[] MONTHS={"فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"};
@@ -114,7 +116,15 @@ public final class MainActivity extends Activity {
         monthCard.addView(nav);
         LinearLayout week=new LinearLayout(this);week.setOrientation(LinearLayout.HORIZONTAL);
         for(String day:WEEKDAYS)week.addView(label(day,12,MUTED,true),new LinearLayout.LayoutParams(0,dp(38),1));
-        monthCard.addView(week);
+        weekdayHeader=week;monthCard.addView(week);
+        viewControls=new LinearLayout(this);viewControls.setGravity(Gravity.CENTER);viewControls.setPadding(0,dp(4),0,dp(6));
+        String[] viewNames={"ماه","هفته","روز","سال"};
+        for(int i=0;i<viewNames.length;i++){
+            final int mode=i;Button choice=action(viewNames[i],false);
+            choice.setOnClickListener(v->{viewMode=mode;renderCalendar();});
+            viewControls.addView(choice,new LinearLayout.LayoutParams(0,dp(38),1));
+        }
+        monthCard.addView(viewControls);
         daysPanel=new LinearLayout(this);daysPanel.setOrientation(LinearLayout.VERTICAL);monthCard.addView(daysPanel);
         content.addView(monthCard,new LinearLayout.LayoutParams(-1,-2));
 
@@ -144,24 +154,47 @@ public final class MainActivity extends Activity {
         daysPanel.removeAllViews();
         int max=calendar.getActualMaximum(Calendar.DAY_OF_MONTH);
         calendar.set(Calendar.DAY_OF_MONTH,1);
-        int offset=calendar.get(Calendar.DAY_OF_WEEK)%7,cell=0;
-        for(int r=0;r<6;r++){
-            LinearLayout row=new LinearLayout(this);row.setOrientation(LinearLayout.HORIZONTAL);
-            for(int c=0;c<7;c++){
-                final int day=cell-offset+1;
-                TextView date;
-                if(day>=1&&day<=max){
-                    boolean selected=day==selectedDay;
-                    date=label(faDigits(String.valueOf(day)),15,selected?Color.WHITE:INK,selected);
-                    date.setBackground(shape(selected?PURPLE:Color.TRANSPARENT,24));
-                    date.setOnClickListener(v->{selectedDay=day;renderCalendar();});
-                }else date=label("",14,MUTED,false);
-                row.addView(date,new LinearLayout.LayoutParams(0,dp(44),1));cell++;
-            }
-            daysPanel.addView(row);
-            if(cell>=offset+max)break;
+        weekdayHeader.setVisibility(viewMode==2||viewMode==3?View.GONE:View.VISIBLE);
+        for(int i=0;i<viewControls.getChildCount();i++){
+            Button b=(Button)viewControls.getChildAt(i);
+            b.setBackground(shape(i==viewMode?PURPLE:Color.rgb(239,234,248),24));
+            b.setTextColor(i==viewMode?Color.WHITE:PURPLE);
         }
-        selectedLabel.setText(faDigits(selectedDay+" "+MONTHS[month()-1])+"  •  برنامه روز");
+        if(viewMode==3){
+            for(int startMonth=0;startMonth<12;startMonth+=3){
+                LinearLayout row=new LinearLayout(this);
+                for(int m=startMonth+1;m<=Math.min(startMonth+3,12);m++){
+                    final int targetMonth=m;
+                    Button b=action(MONTHS[m-1],false);
+                    b.setOnClickListener(v->{calendar.set(Calendar.MONTH,targetMonth-1);selectedDay=1;viewMode=0;renderCalendar();});
+                    row.addView(b,new LinearLayout.LayoutParams(0,dp(54),1));
+                }
+                daysPanel.addView(row);
+            }
+        }else{
+            int first;
+            if(viewMode==1) first=Math.max(1,selectedDay-((calendar.get(Calendar.DAY_OF_WEEK)+5)%7));
+            else first=viewMode==2?selectedDay:1;
+            int count=viewMode==1?7:viewMode==2?1:max;
+            int cols=viewMode==2?1:7;
+            for(int base=0;base<count;base+=cols){
+                LinearLayout row=new LinearLayout(this);
+                for(int c=0;c<cols;c++){
+                    int day=first+base+c;
+                    TextView date;
+                    if(day>=1&&day<=max){
+                        final int chosen=day;boolean selected=day==selectedDay;
+                        date=label(faDigits(String.valueOf(day)),viewMode==2?28:15,selected?Color.WHITE:INK,selected);
+                        date.setBackground(shape(selected?PURPLE:Color.TRANSPARENT,24));
+                        date.setOnClickListener(v->{selectedDay=chosen;renderCalendar();});
+                    }else date=label("",14,MUTED,false);
+                    row.addView(date,new LinearLayout.LayoutParams(0,dp(viewMode==2?96:44),1));
+                }
+                daysPanel.addView(row);
+            }
+        }
+        String modeLabel=new String[]{"ماه","هفته","روز","سال"}[viewMode];
+        selectedLabel.setText(faDigits(selectedDay+" "+MONTHS[month()-1])+"  •  نمای "+modeLabel);
         eventsPanel.removeAllViews();
         List<EventDatabase.EventItem> events=database.eventsForDay(year(),month(),selectedDay);
         if(events.isEmpty()){
