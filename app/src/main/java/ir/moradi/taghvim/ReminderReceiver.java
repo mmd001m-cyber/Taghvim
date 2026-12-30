@@ -11,10 +11,6 @@ public final class ReminderReceiver extends BroadcastReceiver {
     static final String CHANNEL_ID = "taghvim_reminders";
 
     @Override public void onReceive(Context context, Intent intent) {
-        if (Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())) {
-            ReminderScheduler.restore(context);
-            return;
-        }
         long eventId = intent.getLongExtra(ReminderScheduler.EXTRA_EVENT_ID, -1L);
         String title = intent.getStringExtra(ReminderScheduler.EXTRA_TITLE);
         if (eventId < 0 || title == null) return;
