@@ -21,22 +21,30 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Prepare release keystore
+        if: ${{ secrets.TAGHVIM_KEYSTORE_BASE64 != '' }}
+        env:
+          KEYSTORE_BASE64: ${{ secrets.TAGHVIM_KEYSTORE_BASE64 }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/taghvim-release.jks"
+          echo "TAGHVIM_STORE_FILE=$RUNNER_TEMP/taghvim-release.jks" >> "$GITHUB_ENV"
       - name: Build debug APK
         run: gradle assembleDebug
-      - name: Build release candidate APK
+      - name: Build release APK
         env:
-          TAGHVIM_STORE_FILE: ${{ secrets.TAGHVIM_STORE_FILE }}
           TAGHVIM_STORE_PASSWORD: ${{ secrets.TAGHVIM_STORE_PASSWORD }}
           TAGHVIM_KEY_ALIAS: ${{ secrets.TAGHVIM_KEY_ALIAS }}
           TAGHVIM_KEY_PASSWORD: ${{ secrets.TAGHVIM_KEY_PASSWORD }}
         run: gradle assembleRelease
       - name: Report signing state
         if: always()
+        env:
+          KEYSTORE_BASE64: ${{ secrets.TAGHVIM_KEYSTORE_BASE64 }}
         run: |
-          if [ -n "${{ secrets.TAGHVIM_STORE_FILE }}" ] && [ -n "${{ secrets.TAGHVIM_KEY_ALIAS }}" ]; then
-            echo "Release signing credentials were provided."
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "Release signing keystore was provided."
           else
-            echo "::warning::Release APK is unsigned. Configure TAGHVIM_STORE_FILE, TAGHVIM_STORE_PASSWORD, TAGHVIM_KEY_ALIAS and TAGHVIM_KEY_PASSWORD repository secrets for an installable signed release."
+            echo "::warning::Release APK is unsigned. Add TAGHVIM_KEYSTORE_BASE64, TAGHVIM_STORE_PASSWORD, TAGHVIM_KEY_ALIAS and TAGHVIM_KEY_PASSWORD repository secrets for an installable signed release."
           fi
       - name: Upload APKs
         uses: actions/upload-artifact@v4
