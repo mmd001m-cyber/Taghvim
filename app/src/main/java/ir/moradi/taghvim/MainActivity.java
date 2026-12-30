@@ -11,7 +11,6 @@ import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.GridLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -38,6 +37,15 @@ public final class MainActivity extends Activity {
 
     private int year() { return calendar.get(Calendar.YEAR); }
     private int month() { return calendar.get(Calendar.MONTH) + 1; }
+
+    private String faDigits(String value) {
+        StringBuilder out = new StringBuilder(value.length());
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            out.append(c >= '0' && c <= '9' ? (char)(0x06F0 + c - '0') : c);
+        }
+        return out.toString();
+    }
 
     private int dp(float value) { return (int)(value * getResources().getDisplayMetrics().density + 0.5f); }
 
@@ -77,10 +85,11 @@ public final class MainActivity extends Activity {
         next.setOnClickListener(v -> changeMonth(1));
         root.addView(navigation);
 
-        GridLayout week = new GridLayout(this); week.setColumnCount(7);
+        LinearLayout week = new LinearLayout(this);
+        week.setOrientation(LinearLayout.HORIZONTAL);
         for (String day : WEEKDAYS) {
             TextView label = text(day, 13, Color.rgb(105,95,120));
-            week.addView(label, new GridLayout.LayoutParams(GridLayout.spec(GridLayout.UNDEFINED,1f), GridLayout.spec(GridLayout.UNDEFINED,1f)));
+            week.addView(label, new LinearLayout.LayoutParams(0, dp(42), 1));
         }
         root.addView(week, new LinearLayout.LayoutParams(-1, dp(42)));
 
@@ -115,7 +124,7 @@ public final class MainActivity extends Activity {
     }
 
     private void renderCalendar() {
-        monthTitle.setText(MONTHS[month()-1] + " " + year());
+        monthTitle.setText(faDigits(MONTHS[month()-1] + " " + year()));
         daysPanel.removeAllViews();
         int max = calendar.getActualMaximum(Calendar.DAY_OF_MONTH);
         calendar.set(Calendar.DAY_OF_MONTH, 1);
@@ -128,7 +137,7 @@ public final class MainActivity extends Activity {
                 int day = cell - offset + 1;
                 TextView item;
                 if (day >= 1 && day <= max) {
-                    item = text(String.format(Locale.US, "%d", day), 15,
+                    item = text(faDigits(String.format(Locale.US, "%d", day)), 15,
                             day == selectedDay ? Color.WHITE : Color.rgb(54,47,65));
                     item.setBackgroundColor(day == selectedDay ? Color.rgb(103,80,164) : Color.TRANSPARENT);
                     item.setOnClickListener(v -> { selectedDay = day; renderCalendar(); });
@@ -141,7 +150,7 @@ public final class MainActivity extends Activity {
             daysPanel.addView(line);
             if (cell >= offset + max) break;
         }
-        selectedLabel.setText("رویدادهای " + selectedDay + " " + MONTHS[month()-1]);
+        selectedLabel.setText(faDigits("رویدادهای " + selectedDay + " " + MONTHS[month()-1]));
         eventsPanel.removeAllViews();
         List<EventDatabase.EventItem> events = database.eventsForDay(year(), month(), selectedDay);
         if (events.isEmpty()) {
