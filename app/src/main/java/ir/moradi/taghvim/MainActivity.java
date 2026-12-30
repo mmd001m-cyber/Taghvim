@@ -90,6 +90,13 @@ public final class MainActivity extends Activity {
             calendar.setTimeInMillis(now.getTimeInMillis());selectedDay=calendar.get(Calendar.DAY_OF_MONTH);renderCalendar();
         });
         toolbar.addView(today,new LinearLayout.LayoutParams(-2,dp(42)));
+        Button themeButton=action(darkMode?"روشن":"تاریک",false);
+        themeButton.setOnClickListener(v->{
+            darkMode=!darkMode;
+            getPreferences(MODE_PRIVATE).edit().putBoolean("dark_mode",darkMode).apply();
+            recreate();
+        });
+        toolbar.addView(themeButton,new LinearLayout.LayoutParams(-2,dp(42)));
         themeButton=action(darkMode?"روشن":"تاریک",false);
         themeButton.setOnClickListener(v->{
             darkMode=!darkMode;
