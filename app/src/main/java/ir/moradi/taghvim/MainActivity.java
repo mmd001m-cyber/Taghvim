@@ -13,6 +13,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.GridLayout;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import java.util.List;
 import java.util.Locale;
@@ -21,7 +22,8 @@ public final class MainActivity extends Activity {
     private final Calendar calendar = Calendar.getInstance(new ULocale("fa_IR@calendar=persian"));
     private EventDatabase database;
     private LinearLayout root, daysPanel;
-    private TextView monthTitle, selectedLabel, eventsLabel;
+    private TextView monthTitle, selectedLabel;
+    private LinearLayout eventsPanel;
     private int selectedDay;
     private static final String[] MONTHS = {"فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"};
     private static final String[] WEEKDAYS = {"ش","ی","د","س","چ","پ","ج"};
@@ -89,8 +91,11 @@ public final class MainActivity extends Activity {
         selectedLabel.setTypeface(null, Typeface.BOLD);
         root.addView(selectedLabel);
 
-        eventsLabel = text("", 15, Color.rgb(80,72,92));
-        root.addView(eventsLabel, new LinearLayout.LayoutParams(-1, 0, 1));
+        ScrollView eventScroll = new ScrollView(this);
+        eventsPanel = new LinearLayout(this);
+        eventsPanel.setOrientation(LinearLayout.VERTICAL);
+        eventScroll.addView(eventsPanel);
+        root.addView(eventScroll, new LinearLayout.LayoutParams(-1, 0, 1));
 
         Button add = button("+ افزودن رویداد");
         add.setTextSize(17);
@@ -137,13 +142,44 @@ public final class MainActivity extends Activity {
             if (cell >= offset + max) break;
         }
         selectedLabel.setText("رویدادهای " + selectedDay + " " + MONTHS[month()-1]);
-        List<String> events = database.eventsForDay(year(), month(), selectedDay);
-        if (events.isEmpty()) eventsLabel.setText("برای این روز رویدادی ثبت نشده است.");
-        else {
-            StringBuilder b = new StringBuilder();
-            for (String event : events) b.append("• ").append(event).append("\n");
-            eventsLabel.setText(b.toString());
+        eventsPanel.removeAllViews();
+        List<EventDatabase.EventItem> events = database.eventsForDay(year(), month(), selectedDay);
+        if (events.isEmpty()) {
+            eventsPanel.addView(text("برای این روز رویدادی ثبت نشده است.", 14, Color.rgb(100,92,110)));
+        } else {
+            for (EventDatabase.EventItem event : events) {
+                TextView row = text("• " + event.title + "   ⋮", 15, Color.rgb(65,55,80));
+                row.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
+                row.setPadding(dp(12), dp(12), dp(12), dp(12));
+                row.setBackgroundColor(Color.WHITE);
+                row.setOnClickListener(v -> showEditDialog(event));
+                eventsPanel.addView(row, new LinearLayout.LayoutParams(-1, -2));
+            }
         }
+    }
+
+    private void showEditDialog(EventDatabase.EventItem event) {
+        EditText input = new EditText(this);
+        input.setSingleLine(true);
+        input.setText(event.title);
+        input.setTextDirection(View.TEXT_DIRECTION_RTL);
+        new AlertDialog.Builder(this).setTitle("ویرایش رویداد")
+                .setView(input)
+                .setNeutralButton("حذف", (dialog, which) -> new AlertDialog.Builder(this)
+                        .setMessage("این رویداد حذف شود؟")
+                        .setNegativeButton("انصراف", null)
+                        .setPositiveButton("حذف", (d, w) -> {
+                            database.deleteEvent(event.id);
+                            renderCalendar();
+                        }).show())
+                .setNegativeButton("انصراف", null)
+                .setPositiveButton("ذخیره", (dialog, which) -> {
+                    String title = input.getText().toString().trim();
+                    if (!title.isEmpty()) {
+                        database.updateEvent(event.id, title);
+                        renderCalendar();
+                    }
+                }).show();
     }
 
     private void showAddDialog() {
