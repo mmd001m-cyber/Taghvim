@@ -201,7 +201,7 @@ public final class MainActivity extends Activity {
                 .setPositiveButton("ذخیره", (dialog, which) -> {
                     String title = input.getText().toString().trim();
                     if (!title.isEmpty()) {
-                        database.addEvent(title, year(), month(), selectedDay);
+                        database.addEvent(title, year(), month(), selectedDay, 0L);
                         renderCalendar();
                     }
                 }).show();
