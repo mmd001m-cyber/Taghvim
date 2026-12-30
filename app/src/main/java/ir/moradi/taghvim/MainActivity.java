@@ -146,8 +146,22 @@ public final class MainActivity extends Activity {
         setContentView(root);
     }
     private void changeMonth(int delta){
-        calendar.set(Calendar.DAY_OF_MONTH,1);calendar.add(Calendar.MONTH,delta);
-        selectedDay=1;renderCalendar();
+        if(viewMode==3){
+            calendar.add(Calendar.YEAR,delta);
+            selectedDay=Math.min(selectedDay,calendar.getActualMaximum(Calendar.DAY_OF_MONTH));
+        }else if(viewMode==2){
+            calendar.set(Calendar.DAY_OF_MONTH,selectedDay);
+            calendar.add(Calendar.DAY_OF_MONTH,delta);
+            selectedDay=calendar.get(Calendar.DAY_OF_MONTH);
+        }else if(viewMode==1){
+            calendar.set(Calendar.DAY_OF_MONTH,selectedDay);
+            calendar.add(Calendar.DAY_OF_MONTH,delta*7);
+            selectedDay=calendar.get(Calendar.DAY_OF_MONTH);
+        }else{
+            calendar.set(Calendar.DAY_OF_MONTH,1);calendar.add(Calendar.MONTH,delta);
+            selectedDay=1;
+        }
+        renderCalendar();
     }
     private void renderCalendar(){
         monthTitle.setText(faDigits(MONTHS[month()-1]+" "+year()));
