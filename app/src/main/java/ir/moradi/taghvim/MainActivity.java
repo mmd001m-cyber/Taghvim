@@ -2,7 +2,8 @@ package ir.moradi.taghvim;
 
 import android.app.Activity;
 import android.app.AlertDialog;
-import android.icu.util.PersianCalendar;
+import android.icu.util.Calendar;
+import android.icu.util.ULocale;
 import android.os.Bundle;
 import android.graphics.Typeface;
 import android.graphics.Color;
@@ -17,7 +18,7 @@ import java.util.List;
 import java.util.Locale;
 
 public final class MainActivity extends Activity {
-    private final PersianCalendar calendar = new PersianCalendar();
+    private final Calendar calendar = Calendar.getInstance(new ULocale("fa_IR@calendar=persian"));
     private EventDatabase database;
     private LinearLayout root, daysPanel;
     private TextView monthTitle, selectedLabel, eventsLabel;
@@ -77,7 +78,7 @@ public final class MainActivity extends Activity {
         GridLayout week = new GridLayout(this); week.setColumnCount(7);
         for (String day : WEEKDAYS) {
             TextView label = text(day, 13, Color.rgb(105,95,120));
-            week.addView(label, new GridLayout.LayoutParams(GridLayout.spec(GridLayout.UNDEFINED,1f), new GridLayout.spec(GridLayout.UNDEFINED,1f)));
+            week.addView(label, new GridLayout.LayoutParams(GridLayout.spec(GridLayout.UNDEFINED,1f), GridLayout.spec(GridLayout.UNDEFINED,1f)));
         }
         root.addView(week, new LinearLayout.LayoutParams(-1, dp(42)));
 
