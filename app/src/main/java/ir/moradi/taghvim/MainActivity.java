@@ -56,7 +56,9 @@ public final class MainActivity extends Activity {
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
-        darkMode=getPreferences(MODE_PRIVATE).getBoolean("dark_mode",false);\n        applyPalette();\n        database=new EventDatabase(this);
+        darkMode=getPreferences(MODE_PRIVATE).getBoolean("dark_mode",false);
+        applyPalette();
+        database=new EventDatabase(this);
         holidayCalendar=new HolidayCalendar(this);
         if(Build.VERSION.SDK_INT>=33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},401);
