@@ -31,6 +31,18 @@ public final class EventDatabase extends SQLiteOpenHelper {
         return getWritableDatabase().insert("events", null, values);
     }
 
+    public int updateEvent(long id, String title) {
+        ContentValues values = new ContentValues();
+        values.put("title", title.trim());
+        return getWritableDatabase().update("events", values, "id=?",
+                new String[]{String.valueOf(id)});
+    }
+
+    public int deleteEvent(long id) {
+        return getWritableDatabase().delete("events", "id=?",
+                new String[]{String.valueOf(id)});
+    }
+
     public List<String> eventsForDay(int year, int month, int day) {
         List<String> result = new ArrayList<>();
         try (Cursor c = getReadableDatabase().query("events", new String[]{"title"},
