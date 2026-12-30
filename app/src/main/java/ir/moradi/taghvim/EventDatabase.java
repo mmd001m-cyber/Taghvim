@@ -12,27 +12,29 @@ public final class EventDatabase extends SQLiteOpenHelper {
     public static final class EventItem {
         public final long id;
         public final String title;
-        EventItem(long id, String title) { this.id = id; this.title = title; }
+        public final long reminderAt;
+        EventItem(long id, String title, long reminderAt) { this.id = id; this.title = title; this.reminderAt = reminderAt; }
     }
     private static final String DB_NAME = "taghvim.db";
-    private static final int DB_VERSION = 1;
+    private static final int DB_VERSION = 2;
 
     public EventDatabase(Context context) { super(context, DB_NAME, null, DB_VERSION); }
 
     @Override public void onCreate(SQLiteDatabase db) {
-        db.execSQL("CREATE TABLE events (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, jy INTEGER NOT NULL, jm INTEGER NOT NULL, jd INTEGER NOT NULL, created_at INTEGER NOT NULL)");
+        db.execSQL("CREATE TABLE events (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, jy INTEGER NOT NULL, jm INTEGER NOT NULL, jd INTEGER NOT NULL, created_at INTEGER NOT NULL, reminder_at INTEGER NOT NULL DEFAULT 0)");
         db.execSQL("CREATE INDEX events_date_idx ON events(jy, jm, jd)");
     }
 
     @Override public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        // Database migrations will be added here; never discard user events.
+        if (oldVersion < 2) db.execSQL("ALTER TABLE events ADD COLUMN reminder_at INTEGER NOT NULL DEFAULT 0");
     }
 
-    public long addEvent(String title, int year, int month, int day) {
+    public long addEvent(String title, int year, int month, int day, long reminderAt) {
         ContentValues values = new ContentValues();
         values.put("title", title.trim());
         values.put("jy", year); values.put("jm", month); values.put("jd", day);
         values.put("created_at", System.currentTimeMillis());
+        values.put("reminder_at", reminderAt);
         return getWritableDatabase().insert("events", null, values);
     }
 
@@ -50,10 +52,10 @@ public final class EventDatabase extends SQLiteOpenHelper {
 
     public List<EventItem> eventsForDay(int year, int month, int day) {
         List<EventItem> result = new ArrayList<>();
-        try (Cursor c = getReadableDatabase().query("events", new String[]{"id", "title"},
+        try (Cursor c = getReadableDatabase().query("events", new String[]{"id", "title", "reminder_at"},
                 "jy=? AND jm=? AND jd=?", new String[]{String.valueOf(year), String.valueOf(month), String.valueOf(day)},
                 null, null, "created_at ASC")) {
-            while (c.moveToNext()) result.add(new EventItem(c.getLong(0), c.getString(1)));
+            while (c.moveToNext()) result.add(new EventItem(c.getLong(0), c.getString(1), c.getLong(2)));
         }
         return result;
     }
