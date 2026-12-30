@@ -38,8 +38,18 @@ public final class MainActivity extends Activity {
     private int selectedDay;
     private int viewMode=0;
     private LinearLayout viewControls, weekdayHeader;
-    private static final int INK=Color.rgb(31,35,48), MUTED=Color.rgb(105,111,126);
-    private static final int PURPLE=Color.rgb(103,80,164), SURFACE=Color.WHITE, BG=Color.rgb(247,247,251);
+    private int INK, MUTED, PURPLE, SURFACE, BG, CARD_ALT, HOLIDAY_BG, HOLIDAY_TEXT;
+    private boolean darkMode;
+    private void applyPalette(){
+        INK=darkMode?Color.rgb(238,238,245):Color.rgb(31,35,48);
+        MUTED=darkMode?Color.rgb(170,174,188):Color.rgb(105,111,126);
+        PURPLE=darkMode?Color.rgb(190,166,255):Color.rgb(103,80,164);
+        SURFACE=darkMode?Color.rgb(38,39,47):Color.WHITE;
+        BG=darkMode?Color.rgb(24,25,31):Color.rgb(247,247,251);
+        CARD_ALT=darkMode?Color.rgb(43,42,52):Color.rgb(248,246,252);
+        HOLIDAY_BG=darkMode?Color.rgb(75,42,48):Color.rgb(255,239,240);
+        HOLIDAY_TEXT=darkMode?Color.rgb(255,170,180):Color.rgb(180,55,65);
+    }
     private static final String[] MONTHS={"فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"};
     private static final int REQUEST_BACKUP_EXPORT=7101, REQUEST_BACKUP_IMPORT=7102;
     private static final String[] WEEKDAYS={"ش","ی","د","س","چ","پ","ج"};
