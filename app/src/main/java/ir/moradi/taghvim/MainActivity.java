@@ -2,6 +2,10 @@ package ir.moradi.taghvim;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.TimePickerDialog;
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.icu.util.Calendar;
 import android.icu.util.ULocale;
 import android.os.Bundle;
@@ -10,6 +14,7 @@ import android.graphics.Color;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -30,6 +35,7 @@ public final class MainActivity extends Activity {
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         database = new EventDatabase(this);
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 401);
         selectedDay = calendar.get(Calendar.DAY_OF_MONTH);
         buildScreen();
         renderCalendar();
@@ -172,20 +178,36 @@ public final class MainActivity extends Activity {
         input.setSingleLine(true);
         input.setText(event.title);
         input.setTextDirection(View.TEXT_DIRECTION_RTL);
+        CheckBox reminder = new CheckBox(this);
+        reminder.setText("یادآوری برای این رویداد");
+        reminder.setChecked(event.reminderAt > 0);
+        final int[] reminderHour = {event.reminderAt > 0 ? getHour(event.reminderAt) : 9};
+        final int[] reminderMinute = {event.reminderAt > 0 ? getMinute(event.reminderAt) : 0};
+        Button timeButton = button("ساعت یادآوری");
+        timeButton.setOnClickListener(v -> new TimePickerDialog(this, (view, hour, minute) -> {
+            reminderHour[0] = hour; reminderMinute[0] = minute;
+            timeButton.setText("ساعت یادآوری: " + faDigits(String.format(Locale.US, "%02d:%02d", hour, minute)));
+        }, reminderHour[0], reminderMinute[0], true).show());
+        LinearLayout form = new LinearLayout(this);
+        form.setOrientation(LinearLayout.VERTICAL); form.setPadding(dp(20), dp(8), dp(20), dp(8));
+        form.addView(input); form.addView(reminder); form.addView(timeButton);
         new AlertDialog.Builder(this).setTitle("ویرایش رویداد")
-                .setView(input)
+                .setView(form)
                 .setNeutralButton("حذف", (dialog, which) -> new AlertDialog.Builder(this)
                         .setMessage("این رویداد حذف شود؟")
                         .setNegativeButton("انصراف", null)
                         .setPositiveButton("حذف", (d, w) -> {
                             database.deleteEvent(event.id);
+                            ReminderScheduler.cancel(this, event.id);
                             renderCalendar();
                         }).show())
                 .setNegativeButton("انصراف", null)
                 .setPositiveButton("ذخیره", (dialog, which) -> {
                     String title = input.getText().toString().trim();
                     if (!title.isEmpty()) {
-                        database.updateEvent(event.id, title);
+                        long at = reminder.isChecked() ? reminderTimestamp(reminderHour[0], reminderMinute[0]) : 0L;
+                        database.updateEvent(event.id, title, at);
+                        if (at > 0) ReminderScheduler.schedule(this, event.id, title, at); else ReminderScheduler.cancel(this, event.id);
                         renderCalendar();
                     }
                 }).show();
@@ -195,17 +217,38 @@ public final class MainActivity extends Activity {
         EditText input = new EditText(this);
         input.setSingleLine(true); input.setHint("عنوان رویداد");
         input.setTextDirection(View.TEXT_DIRECTION_RTL);
+        CheckBox reminder = new CheckBox(this); reminder.setText("یادآوری برای این رویداد");
+        final int[] reminderHour = {9}; final int[] reminderMinute = {0};
+        Button timeButton = button("ساعت یادآوری: ۰۹:۰۰");
+        timeButton.setOnClickListener(v -> new TimePickerDialog(this, (view, hour, minute) -> {
+            reminderHour[0] = hour; reminderMinute[0] = minute;
+            timeButton.setText("ساعت یادآوری: " + faDigits(String.format(Locale.US, "%02d:%02d", hour, minute)));
+        }, reminderHour[0], reminderMinute[0], true).show());
+        LinearLayout form = new LinearLayout(this); form.setOrientation(LinearLayout.VERTICAL);
+        form.setPadding(dp(20), dp(8), dp(20), dp(8)); form.addView(input); form.addView(reminder); form.addView(timeButton);
         new AlertDialog.Builder(this).setTitle("رویداد جدید")
-                .setView(input)
+                .setView(form)
                 .setNegativeButton("انصراف", null)
                 .setPositiveButton("ذخیره", (dialog, which) -> {
                     String title = input.getText().toString().trim();
                     if (!title.isEmpty()) {
-                        database.addEvent(title, year(), month(), selectedDay, 0L);
+                        long at = reminder.isChecked() ? reminderTimestamp(reminderHour[0], reminderMinute[0]) : 0L;
+                        long id = database.addEvent(title, year(), month(), selectedDay, at);
+                        if (id > 0 && at > 0) ReminderScheduler.schedule(this, id, title, at);
                         renderCalendar();
                     }
                 }).show();
     }
+
+    private long reminderTimestamp(int hour, int minute) {
+        Calendar due = Calendar.getInstance(new ULocale("fa_IR@calendar=persian"));
+        due.set(Calendar.YEAR, year()); due.set(Calendar.MONTH, month() - 1);
+        due.set(Calendar.DAY_OF_MONTH, selectedDay); due.set(Calendar.HOUR_OF_DAY, hour);
+        due.set(Calendar.MINUTE, minute); due.set(Calendar.SECOND, 0); due.set(Calendar.MILLISECOND, 0);
+        return due.getTimeInMillis();
+    }
+    private int getHour(long timestamp) { Calendar v = Calendar.getInstance(); v.setTimeInMillis(timestamp); return v.get(Calendar.HOUR_OF_DAY); }
+    private int getMinute(long timestamp) { Calendar v = Calendar.getInstance(); v.setTimeInMillis(timestamp); return v.get(Calendar.MINUTE); }
 
     @Override protected void onDestroy() {
         if (database != null) database.close();
