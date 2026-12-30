@@ -6,7 +6,6 @@ import android.app.TimePickerDialog;
 import android.Manifest;
 import android.content.pm.PackageManager;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.net.Uri;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -103,13 +102,6 @@ public final class MainActivity extends Activity {
         });
         toolbar.addView(today,new LinearLayout.LayoutParams(-2,dp(42)));
         Button themeButton=action(darkMode?"روشن":"تاریک",false);
-        themeButton.setOnClickListener(v->{
-            darkMode=!darkMode;
-            getPreferences(MODE_PRIVATE).edit().putBoolean("dark_mode",darkMode).apply();
-            recreate();
-        });
-        toolbar.addView(themeButton,new LinearLayout.LayoutParams(-2,dp(42)));
-        themeButton=action(darkMode?"روشن":"تاریک",false);
         themeButton.setOnClickListener(v->{
             darkMode=!darkMode;
             getPreferences(MODE_PRIVATE).edit().putBoolean("dark_mode",darkMode).apply();
