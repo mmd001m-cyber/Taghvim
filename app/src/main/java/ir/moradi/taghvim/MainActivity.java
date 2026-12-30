@@ -31,6 +31,7 @@ import java.util.Locale;
 public final class MainActivity extends Activity {
     private final Calendar calendar = Calendar.getInstance(new ULocale("fa_IR@calendar=persian"));
     private EventDatabase database;
+    private HolidayCalendar holidayCalendar;
     private LinearLayout root, daysPanel, eventsPanel;
     private TextView monthTitle, selectedLabel, todayLabel;
     private int selectedDay;
@@ -45,6 +46,7 @@ public final class MainActivity extends Activity {
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         database=new EventDatabase(this);
+        holidayCalendar=new HolidayCalendar(this);
         if(Build.VERSION.SDK_INT>=33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},401);
         selectedDay=calendar.get(Calendar.DAY_OF_MONTH);
@@ -218,6 +220,14 @@ public final class MainActivity extends Activity {
         String modeLabel=new String[]{"ماه","هفته","روز","سال"}[viewMode];
         selectedLabel.setText(faDigits(selectedDay+" "+MONTHS[month()-1])+"  •  نمای "+modeLabel);
         eventsPanel.removeAllViews();
+        List<String> holidayNames=holidayCalendar.titles(year(),month(),selectedDay);
+        for(String holiday:holidayNames){
+            TextView holidayRow=label("تعطیل رسمی  •  "+holiday,13,Color.rgb(180,55,65),true);
+            holidayRow.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);
+            holidayRow.setBackground(shape(Color.rgb(255,239,240),12));
+            LinearLayout.LayoutParams hp=new LinearLayout.LayoutParams(-1,-2);hp.bottomMargin=dp(7);
+            eventsPanel.addView(holidayRow,hp);
+        }
         List<EventDatabase.EventItem> events=database.eventsForDay(year(),month(),selectedDay);
         if(events.isEmpty()){
             LinearLayout empty=new LinearLayout(this);empty.setOrientation(LinearLayout.VERTICAL);
