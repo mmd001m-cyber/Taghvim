@@ -9,6 +9,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class EventDatabase extends SQLiteOpenHelper {
+    public static final class EventItem {
+        public final long id;
+        public final String title;
+        EventItem(long id, String title) { this.id = id; this.title = title; }
+    }
     private static final String DB_NAME = "taghvim.db";
     private static final int DB_VERSION = 1;
 
@@ -43,12 +48,12 @@ public final class EventDatabase extends SQLiteOpenHelper {
                 new String[]{String.valueOf(id)});
     }
 
-    public List<String> eventsForDay(int year, int month, int day) {
-        List<String> result = new ArrayList<>();
-        try (Cursor c = getReadableDatabase().query("events", new String[]{"title"},
+    public List<EventItem> eventsForDay(int year, int month, int day) {
+        List<EventItem> result = new ArrayList<>();
+        try (Cursor c = getReadableDatabase().query("events", new String[]{"id", "title"},
                 "jy=? AND jm=? AND jd=?", new String[]{String.valueOf(year), String.valueOf(month), String.valueOf(day)},
                 null, null, "created_at ASC")) {
-            while (c.moveToNext()) result.add(c.getString(0));
+            while (c.moveToNext()) result.add(new EventItem(c.getLong(0), c.getString(1)));
         }
         return result;
     }
