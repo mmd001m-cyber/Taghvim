@@ -5,6 +5,11 @@ import android.app.AlertDialog;
 import android.app.TimePickerDialog;
 import android.Manifest;
 import android.content.pm.PackageManager;
+import android.content.Intent;
+import android.net.Uri;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import android.os.Build;
 import android.os.Bundle;
 import android.icu.util.Calendar;
@@ -32,7 +37,7 @@ public final class MainActivity extends Activity {
     private static final int INK=Color.rgb(31,35,48), MUTED=Color.rgb(105,111,126);
     private static final int PURPLE=Color.rgb(103,80,164), SURFACE=Color.WHITE, BG=Color.rgb(247,247,251);
     private static final String[] MONTHS={"فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"};
-    private static final String[] WEEKDAYS={"ش","ی","د","س","چ","پ","ج"};
+    private static final int REQUEST_BACKUP_EXPORT=7101, REQUEST_BACKUP_IMPORT=7102;\n    private static final String[] WEEKDAYS={"ش","ی","د","س","چ","پ","ج"};
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -176,6 +181,50 @@ public final class MainActivity extends Activity {
             }
         }
     }
+    private void showSearchDialog(){
+        EditText query=new EditText(this);query.setSingleLine(true);query.setHint("عنوان رویداد را جستجو کن");
+        new AlertDialog.Builder(this).setTitle("جستجوی رویداد").setView(query)
+            .setNegativeButton("بستن",null).setPositiveButton("جستجو",(d,w)->{
+                String q=query.getText().toString().trim();if(q.isEmpty())return;
+                List<EventDatabase.EventItem> found=database.searchEvents(q);
+                LinearLayout list=new LinearLayout(this);list.setOrientation(LinearLayout.VERTICAL);
+                if(found.isEmpty())list.addView(label("نتیجه‌ای پیدا نشد",14,MUTED,false));
+                for(EventDatabase.EventItem e:found){
+                    TextView row=label(e.title+"  •  "+e.day+"/"+e.month+"/"+e.year,14,INK,false);
+                    row.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);
+                    row.setOnClickListener(v->{calendar.set(Calendar.YEAR,e.year);calendar.set(Calendar.MONTH,e.month-1);calendar.set(Calendar.DAY_OF_MONTH,1);selectedDay=e.day;renderCalendar();});
+                    list.addView(row);
+                }
+                ScrollView scroll=new ScrollView(this);scroll.addView(list);
+                new AlertDialog.Builder(this).setTitle("نتایج جستجو").setView(scroll).setPositiveButton("بستن",null).show();
+            }).show();
+    }
+    @Override protected void onActivityResult(int requestCode,int resultCode,Intent data){
+        super.onActivityResult(requestCode,resultCode,data);
+        if(resultCode!=RESULT_OK||data==null||data.getData()==null)return;
+        Uri uri=data.getData();
+        try{
+            if(requestCode==REQUEST_BACKUP_EXPORT){
+                try(OutputStream out=getContentResolver().openOutputStream(uri)){
+                    if(out==null)throw new java.io.IOException("فایل قابل نوشتن نیست");
+                    out.write(database.exportJson().getBytes(StandardCharsets.UTF_8));out.flush();
+                }
+                new AlertDialog.Builder(this).setMessage("پشتیبان تقویم ذخیره شد.").setPositiveButton("تأیید",null).show();
+            }else if(requestCode==REQUEST_BACKUP_IMPORT){
+                StringBuilder json=new StringBuilder();
+                try(InputStream in=getContentResolver().openInputStream(uri)){
+                    if(in==null)throw new java.io.IOException("فایل قابل خواندن نیست");
+                    byte[] buffer=new byte[4096];int n;while((n=in.read(buffer))!=-1)json.append(new String(buffer,0,n,StandardCharsets.UTF_8));
+                }
+                int count=database.importJson(json.toString());
+                ReminderScheduler.restore(this);renderCalendar();
+                new AlertDialog.Builder(this).setMessage(faDigits(count+" رویداد بازیابی شد.")).setPositiveButton("تأیید",null).show();
+            }
+        }catch(Exception ex){
+            new AlertDialog.Builder(this).setTitle("خطا").setMessage("عملیات انجام نشد: "+ex.getMessage()).setPositiveButton("باشه",null).show();
+        }
+    }
+
     private void showEditDialog(EventDatabase.EventItem event){
         EditText input=new EditText(this);input.setSingleLine(true);input.setText(event.title);input.setTextDirection(View.TEXT_DIRECTION_RTL);
         CheckBox reminder=new CheckBox(this);reminder.setText("یادآوری برای این رویداد");reminder.setChecked(event.reminderAt>0);
