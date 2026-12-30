@@ -56,8 +56,8 @@ public final class EventDatabase extends SQLiteOpenHelper {
         }return out;
     }
     public List<EventItem> searchEvents(String query){
-        List<EventItem> out=new ArrayList<>();String q="%"+query.trim().replace("%","\\%").replace("_","\\_")+"%";
-        try(Cursor c=getReadableDatabase().query("events",columns,"title LIKE ? ESCAPE '\\\\'",new String[]{q},null,null,"jy,jm,jd,created_at")){
+        String q="%"+query.trim()+"%";
+        try(Cursor c=getReadableDatabase().query("events",columns,"title LIKE ?",new String[]{q},null,null,"jy,jm,jd,created_at")){
             while(c.moveToNext())out.add(read(c));
         }return out;
     }
