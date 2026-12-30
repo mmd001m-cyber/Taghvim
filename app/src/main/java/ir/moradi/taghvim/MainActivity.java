@@ -28,13 +28,13 @@ public final class MainActivity extends Activity {
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         database = new EventDatabase(this);
-        selectedDay = calendar.get(PersianCalendar.DAY_OF_MONTH);
+        selectedDay = calendar.get(Calendar.DAY_OF_MONTH);
         buildScreen();
         renderCalendar();
     }
 
-    private int year() { return calendar.get(PersianCalendar.YEAR); }
-    private int month() { return calendar.get(PersianCalendar.MONTH) + 1; }
+    private int year() { return calendar.get(Calendar.YEAR); }
+    private int month() { return calendar.get(Calendar.MONTH) + 1; }
 
     private int dp(float value) { return (int)(value * getResources().getDisplayMetrics().density + 0.5f); }
 
@@ -77,7 +77,7 @@ public final class MainActivity extends Activity {
         GridLayout week = new GridLayout(this); week.setColumnCount(7);
         for (String day : WEEKDAYS) {
             TextView label = text(day, 13, Color.rgb(105,95,120));
-            week.addView(label, new GridLayout.LayoutParams(new GridLayout.spec(GridLayout.UNDEFINED,1f), new GridLayout.spec(GridLayout.UNDEFINED,1f)));
+            week.addView(label, new GridLayout.LayoutParams(GridLayout.spec(GridLayout.UNDEFINED,1f), new GridLayout.spec(GridLayout.UNDEFINED,1f)));
         }
         root.addView(week, new LinearLayout.LayoutParams(-1, dp(42)));
 
@@ -102,8 +102,8 @@ public final class MainActivity extends Activity {
     }
 
     private void changeMonth(int amount) {
-        calendar.set(PersianCalendar.DAY_OF_MONTH, 1);
-        calendar.add(PersianCalendar.MONTH, amount);
+        calendar.set(Calendar.DAY_OF_MONTH, 1);
+        calendar.add(Calendar.MONTH, amount);
         selectedDay = 1;
         renderCalendar();
     }
@@ -111,9 +111,9 @@ public final class MainActivity extends Activity {
     private void renderCalendar() {
         monthTitle.setText(MONTHS[month()-1] + " " + year());
         daysPanel.removeAllViews();
-        int max = calendar.getActualMaximum(PersianCalendar.DAY_OF_MONTH);
-        calendar.set(PersianCalendar.DAY_OF_MONTH, 1);
-        int offset = calendar.get(PersianCalendar.DAY_OF_WEEK) % 7;
+        int max = calendar.getActualMaximum(Calendar.DAY_OF_MONTH);
+        calendar.set(Calendar.DAY_OF_MONTH, 1);
+        int offset = calendar.get(Calendar.DAY_OF_WEEK) % 7;
         int cell = 0;
         for (int row = 0; row < 6; row++) {
             LinearLayout line = new LinearLayout(this);
