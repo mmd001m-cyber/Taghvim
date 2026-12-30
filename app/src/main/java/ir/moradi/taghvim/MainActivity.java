@@ -37,7 +37,8 @@ public final class MainActivity extends Activity {
     private static final int INK=Color.rgb(31,35,48), MUTED=Color.rgb(105,111,126);
     private static final int PURPLE=Color.rgb(103,80,164), SURFACE=Color.WHITE, BG=Color.rgb(247,247,251);
     private static final String[] MONTHS={"فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"};
-    private static final int REQUEST_BACKUP_EXPORT=7101, REQUEST_BACKUP_IMPORT=7102;\n    private static final String[] WEEKDAYS={"ش","ی","د","س","چ","پ","ج"};
+    private static final int REQUEST_BACKUP_EXPORT=7101, REQUEST_BACKUP_IMPORT=7102;
+    private static final String[] WEEKDAYS={"ش","ی","د","س","چ","پ","ج"};
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -85,6 +86,16 @@ public final class MainActivity extends Activity {
         });
         toolbar.addView(today,new LinearLayout.LayoutParams(-2,dp(42)));
         root.addView(toolbar);
+        LinearLayout tools=new LinearLayout(this);
+        tools.setPadding(dp(16),0,dp(16),dp(8));
+        Button search=action("جستجو",false), backup=action("پشتیبان",false), restore=action("بازیابی",false);
+        search.setOnClickListener(v->showSearchDialog());
+        backup.setOnClickListener(v->{Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT);i.setType("application/json");i.putExtra(Intent.EXTRA_TITLE,"taghvim-backup.json");startActivityForResult(i,REQUEST_BACKUP_EXPORT);});
+        restore.setOnClickListener(v->{Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.setType("application/json");i.addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(i,REQUEST_BACKUP_IMPORT);});
+        tools.addView(search,new LinearLayout.LayoutParams(0,dp(42),1));
+        tools.addView(backup,new LinearLayout.LayoutParams(0,dp(42),1));
+        tools.addView(restore,new LinearLayout.LayoutParams(0,dp(42),1));
+        root.addView(tools);
 
         ScrollView page=new ScrollView(this);page.setFillViewport(true);
         LinearLayout content=new LinearLayout(this);content.setOrientation(LinearLayout.VERTICAL);
