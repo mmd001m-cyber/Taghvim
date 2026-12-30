@@ -6,6 +6,7 @@ import android.app.TimePickerDialog;
 import android.Manifest;
 import android.content.pm.PackageManager;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.net.Uri;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -45,7 +46,7 @@ public final class MainActivity extends Activity {
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
-        database=new EventDatabase(this);
+        darkMode=getPreferences(MODE_PRIVATE).getBoolean("dark_mode",false);\n        applyPalette();\n        database=new EventDatabase(this);
         holidayCalendar=new HolidayCalendar(this);
         if(Build.VERSION.SDK_INT>=33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},401);
@@ -89,6 +90,13 @@ public final class MainActivity extends Activity {
             calendar.setTimeInMillis(now.getTimeInMillis());selectedDay=calendar.get(Calendar.DAY_OF_MONTH);renderCalendar();
         });
         toolbar.addView(today,new LinearLayout.LayoutParams(-2,dp(42)));
+        themeButton=action(darkMode?"روشن":"تاریک",false);
+        themeButton.setOnClickListener(v->{
+            darkMode=!darkMode;
+            getPreferences(MODE_PRIVATE).edit().putBoolean("dark_mode",darkMode).apply();
+            recreate();
+        });
+        toolbar.addView(themeButton,new LinearLayout.LayoutParams(-2,dp(42)));
         root.addView(toolbar);
         LinearLayout tools=new LinearLayout(this);
         tools.setPadding(dp(16),0,dp(16),dp(8));
@@ -222,9 +230,9 @@ public final class MainActivity extends Activity {
         eventsPanel.removeAllViews();
         List<String> holidayNames=holidayCalendar.titles(year(),month(),selectedDay);
         for(String holiday:holidayNames){
-            TextView holidayRow=label("تعطیل رسمی  •  "+holiday,13,Color.rgb(180,55,65),true);
+            TextView holidayRow=label("تعطیل رسمی  •  "+holiday,13,HOLIDAY_TEXT,true);
             holidayRow.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);
-            holidayRow.setBackground(shape(Color.rgb(255,239,240),12));
+            holidayRow.setBackground(shape(HOLIDAY_BG,12));
             LinearLayout.LayoutParams hp=new LinearLayout.LayoutParams(-1,-2);hp.bottomMargin=dp(7);
             eventsPanel.addView(holidayRow,hp);
         }
@@ -242,7 +250,7 @@ public final class MainActivity extends Activity {
         }else{
             for(EventDatabase.EventItem event:events){
                 LinearLayout item=new LinearLayout(this);item.setGravity(Gravity.CENTER_VERTICAL);
-                item.setPadding(dp(8),dp(6),dp(8),dp(6));item.setBackground(shape(Color.rgb(248,246,252),14));
+                item.setPadding(dp(8),dp(6),dp(8),dp(6));item.setBackground(shape(CARD_ALT,14));
                 View stripe=new View(this);stripe.setBackground(shape(PURPLE,4));
                 item.addView(stripe,new LinearLayout.LayoutParams(dp(4),dp(42)));
                 LinearLayout details=new LinearLayout(this);details.setOrientation(LinearLayout.VERTICAL);
