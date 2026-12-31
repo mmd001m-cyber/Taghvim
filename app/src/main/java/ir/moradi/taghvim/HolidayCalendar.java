@@ -19,6 +19,7 @@ public final class HolidayCalendar {
     public HolidayCalendar(Context context) {
         load(context,"holidays-1404.json");
         load(context,"holidays-1405.json");
+        load(context,"holidays-1406.json");
     }
     private void load(Context context,String file) {
         try(InputStream in=context.getAssets().open(file);
