@@ -222,7 +222,7 @@ public final class MainActivity extends Activity {
             int first,offset=0;
             if(viewMode==1){
                 calendar.set(Calendar.DAY_OF_MONTH,selectedDay);
-                offset=(calendar.get(Calendar.DAY_OF_WEEK)+5)%7;
+                offset=calendar.get(Calendar.DAY_OF_WEEK)%7;
                 first=selectedDay-offset;
             }else if(viewMode==2) first=selectedDay;
             else{
