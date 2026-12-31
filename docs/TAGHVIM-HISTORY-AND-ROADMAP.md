@@ -176,3 +176,93 @@ Taghvim («تقویم من») یک برنامه بومی Android برای تقو
 این گزارش با بررسی شاخه `main`، درخت فایل‌های مخزن، README، تنظیمات Gradle، Android Manifest، workflow اندروید و تاریخچه commitهای قابل مشاهده تهیه شده است.
 
 تاریخچه commitها خلاصه و موضوعی شده است؛ این سند جایگزین خروجی کامل Git log نیست. هرجا نتیجه تست یا وضعیت اجرایی از منابع بررسی‌شده قابل اثبات نبوده، به‌عنوان تأییدشده گزارش نشده است.
+
+
+---
+
+## 10. ممیزی کامل فهرست Commitها (استخراج GitHub API)
+
+> نقطه برش ممیزی: 2026-12-31T20:23:00Z؛ شاخه: `main`. فهرست زیر تمام 58 commit بازگردانده‌شده در چهارچوب تاریخچه این شاخه در زمان ممیزی را از جدید به قدیم ثبت می‌کند. زمان‌ها UTC هستند. شناسه کوتاه ۱۲ نویسه‌ای به commit کامل لینک شده است.
+
+### 10.1 تعداد بر اساس پیشوند پیام commit
+
+- `feat`: 21
+- `fix`: 14
+- `docs`: 7
+- `ci`: 4
+- `chore`: 4
+- `security`: 3
+- `build`: 2
+- `data`: 2
+- `ui`: 1
+
+### 10.2 فهرست کامل commitها
+
+| زمان UTC | Commit | پیام |
+|---|---|---|
+| 2026-12-31T20:23:00Z | [`26d1b1f0e678`](https://github.com//commit/26d1b1f0e678518719cfca7604038b1f7fbd88b8) | docs: add project history and engineering roadmap |
+| 2026-12-30T21:16:11Z | [`c3463424d9d3`](https://github.com//commit/c3463424d9d31ec57a42413bc5a6c3dd0e405e20) | docs: update release signing and feature status |
+| 2026-12-30T20:52:50Z | [`422b3f89d07d`](https://github.com//commit/422b3f89d07d2196dc2b4d16aae3e8e9ae30cfd1) | fix: remove duplicate appearance toggle control |
+| 2026-12-30T20:52:31Z | [`0193e6530bab`](https://github.com//commit/0193e6530bab8ad93b2a98334bbce702083bcdc0) | fix: normalize dark mode initialization source lines |
+| 2026-12-30T20:52:24Z | [`a95b4decb79d`](https://github.com//commit/a95b4decb79d8b432029424e92eb8422c3094aca) | fix: wire dynamic palette for persisted dark mode |
+| 2026-12-30T20:52:11Z | [`a869cf321642`](https://github.com//commit/a869cf32164200a29e458915e6e7e3bad32e7843) | fix: complete dark theme palette and toggle implementation |
+| 2026-12-30T20:51:55Z | [`9f6b78c1b8cd`](https://github.com//commit/9f6b78c1b8cd90ed8075ef9946d5a3a5c2693e4e) | feat: add persistent dark and light appearance toggle |
+| 2026-12-30T20:50:26Z | [`6000f4c3ee22`](https://github.com//commit/6000f4c3ee2255064e25e5b29a61bf6ffa2fd296) | fix: avoid secrets context in workflow condition |
+| 2026-12-30T20:50:07Z | [`c4a4224154fd`](https://github.com//commit/c4a4224154fd5e74bdd60bfe0aa9d84925d8942d) | ci: securely load optional release keystore from base64 secret |
+| 2026-12-30T20:49:49Z | [`c3afb7c6bf32`](https://github.com//commit/c3afb7c6bf329b96ec6ae19774dde7d341f35b14) | docs: document release signing and current feature scope |
+| 2026-12-30T20:49:46Z | [`3110b41f72d8`](https://github.com//commit/3110b41f72d809a647425d1f5c95a3c035b58f39) | ci: build debug and release candidate APKs |
+| 2026-12-30T20:49:44Z | [`89cca63c8c0b`](https://github.com//commit/89cca63c8c0b92da37737f9d5be8067ad5e82c35) | build: configure release candidate and version 0.3.0 |
+| 2026-12-30T20:45:41Z | [`f185f8a3e18b`](https://github.com//commit/f185f8a3e18b4ccf5fbe76eb8f26f2c5fe946e91) | docs: document offline holiday data sources and coverage |
+| 2026-12-30T20:45:36Z | [`569b0d019965`](https://github.com//commit/569b0d0199659176b4c0911960483e71d26ed94d) | feat: show offline Iranian official holidays in agenda |
+| 2026-12-30T20:45:31Z | [`8734a17cecde`](https://github.com//commit/8734a17cecdef2e108e113b4c9b9b8a4eedb5a26) | feat: add offline holiday calendar data reader |
+| 2026-12-30T20:45:23Z | [`15cf5bc1d09f`](https://github.com//commit/15cf5bc1d09f7a7a7f9fb031820640652ac16a15) | data: bundle verified Iranian holidays 1404 |
+| 2026-12-30T20:45:16Z | [`34dbe851468a`](https://github.com//commit/34dbe851468a3ff02a60acf72416f34f2cc2e520) | data: bundle verified Iranian official holidays for 1405 |
+| 2026-12-30T20:44:53Z | [`7eb22b298417`](https://github.com//commit/7eb22b2984173c6ec8b4d04a8d5b62423680da44) | fix: navigate by year week and day in calendar views |
+| 2026-12-30T20:42:41Z | [`c7ad58a140e7`](https://github.com//commit/c7ad58a140e7b6b6815a8b9946ad2cb177e0b639) | fix: align month and week grids to Persian weekdays |
+| 2026-12-30T20:42:26Z | [`386506e4c5bf`](https://github.com//commit/386506e4c5bfc26c86498b84e4e2f6129ade59fe) | feat: add month week day and year calendar views |
+| 2026-12-30T20:39:17Z | [`003c4cadff7a`](https://github.com//commit/003c4cadff7a1db9433c7e0a7b01f73241efd84d) | security: remove boot handling from internal reminder receiver |
+| 2026-12-30T20:39:15Z | [`4748cf215297`](https://github.com//commit/4748cf2152979942bd1ead5f2095a0be7ead45f4) | security: add dedicated boot receiver for reminder restoration |
+| 2026-12-30T20:39:13Z | [`42c6be89aa42`](https://github.com//commit/42c6be89aa42c596d0cf221e5cddf0d07f4ab43e) | security: restrict reminder broadcasts and isolate boot receiver |
+| 2026-12-30T20:39:00Z | [`ad8a46c85d9b`](https://github.com//commit/ad8a46c85d9b2795e01d90e62c85f065e1e8f5ef) | fix: initialize local search result collection |
+| 2026-12-30T20:38:57Z | [`38b0b6ad3ea9`](https://github.com//commit/38b0b6ad3ea953112aa5452627870d331ec79e49) | fix: repair Java declaration and expose search backup actions |
+| 2026-12-30T20:37:40Z | [`b8f35f27c4aa`](https://github.com//commit/b8f35f27c4aaf1fcfb0b4a9313cf602bd1e4808c) | fix: simplify SQLite event search matching |
+| 2026-12-30T20:37:22Z | [`73bbf172fde7`](https://github.com//commit/73bbf172fde701132dadabfce2cffd5c147c7f2f) | docs: document current features and remaining release scope |
+| 2026-12-30T20:37:07Z | [`ff4510040251`](https://github.com//commit/ff45100402512cc82e8896aaad3c6504ab994adb) | feat: add event search and user-controlled backup restore UI |
+| 2026-12-30T20:36:47Z | [`db371362a5da`](https://github.com//commit/db371362a5da2d4cd8bab215d84c16b98b0dc9a7) | feat: add offline event search and transactional JSON backup restore |
+| 2026-12-30T20:35:19Z | [`549985ebbba3`](https://github.com//commit/549985ebbba3989651fc3c28399058541704b575) | feat: redesign calendar screen with Google Calendar-inspired agenda UI |
+| 2026-12-30T20:28:09Z | [`8619bd738ab9`](https://github.com//commit/8619bd738ab9d5e0357be2fa32eb17b42ea32c20) | fix: declare reminder receiver once for alarm and boot intents |
+| 2026-12-30T20:28:02Z | [`a2771e054625`](https://github.com//commit/a2771e054625405102e9fed6fd8f89ba9b3fbfa8) | feat: register notification and reboot reminder permissions |
+| 2026-12-30T20:27:55Z | [`2b0277fe16d7`](https://github.com//commit/2b0277fe16d760014c1e666f7ec4345edc7ae0d8) | feat: add Persian-date event reminder controls |
+| 2026-12-30T20:27:16Z | [`ceeef3413294`](https://github.com//commit/ceeef3413294fe310b52fcaad6bde689f1207cbf) | feat: query pending reminders and persist reminder edits |
+| 2026-12-30T20:27:08Z | [`797fd27527ca`](https://github.com//commit/797fd27527ca02e605c7fc6283978a19d29e7534) | feat: add local event reminder alarm receiver |
+| 2026-12-30T20:27:06Z | [`2fb5d1268709`](https://github.com//commit/2fb5d12687093a90143f1d0f21618ef52be70ecf) | feat: add local event reminder alarm receiver |
+| 2026-12-30T20:26:04Z | [`582a72979cb1`](https://github.com//commit/582a72979cb19754e11fbdea8e09e0fb964f4b1e) | docs: correct MVP feature and platform status |
+| 2026-12-30T20:25:38Z | [`c05796562926`](https://github.com//commit/c057965629268fc01f7d88ff58b78a8c6b3be975) | ci: publish debug APK as workflow artifact |
+| 2026-12-30T20:23:48Z | [`867d699667dc`](https://github.com//commit/867d699667dcbc81044d3d8fe34b253afe61ee7c) | fix: adapt event creation to reminder-aware schema |
+| 2026-12-30T20:23:39Z | [`1ef483a8e580`](https://github.com//commit/1ef483a8e580b19dceb0db05b15743d7fc232113) | feat: add reminder timestamps with safe SQLite migration |
+| 2026-12-30T20:21:44Z | [`254e439fc5bc`](https://github.com//commit/254e439fc5bcf3cd8dcf1af8c77bf29d0ad985d9) | ui: improve weekday layout and Persian numeral rendering |
+| 2026-12-30T20:21:02Z | [`e94536be26d7`](https://github.com//commit/e94536be26d7057fc26021fea8dac90082ec9f1e) | feat: add event edit and delete interactions |
+| 2026-12-30T20:20:41Z | [`83f10974efbf`](https://github.com//commit/83f10974efbfc9744a86b74f49769f50f4a2a921) | feat: return stable event identifiers for editing |
+| 2026-12-30T20:19:31Z | [`f673805a80bc`](https://github.com//commit/f673805a80bc757b54dc58d22142ca51770bcb6f) | feat: add local event update and delete operations |
+| 2026-12-30T20:19:06Z | [`9d11d1c9407f`](https://github.com//commit/9d11d1c9407fc19b743d7a8eb07732105a0a208e) | fix: use ICU calendar locale and valid grid specs |
+| 2026-12-30T20:18:52Z | [`2fed3db494cf`](https://github.com//commit/2fed3db494cfc94161444c63fa6bf050f605ed6e) | fix: resolve Persian calendar API and grid specs |
+| 2026-12-30T20:17:05Z | [`89a7894e9e80`](https://github.com//commit/89a7894e9e807683da19318528332d29358eeeb5) | feat: persist calendar events locally |
+| 2026-12-30T20:17:02Z | [`437021790a80`](https://github.com//commit/437021790a801191cb456da567ec7c6378932155) | feat: add Persian month calendar and event UI |
+| 2026-12-30T20:17:00Z | [`d8b5258e951a`](https://github.com//commit/d8b5258e951aad20ce579150a9d51f04e2d775f5) | feat: prepare Persian calendar support |
+| 2026-12-30T20:15:32Z | [`832e406a23b2`](https://github.com//commit/832e406a23b2e02b1a5b1f21ac0d8b4387f372d4) | ci: add Android build workflow |
+| 2026-12-30T20:15:30Z | [`7c947134510c`](https://github.com//commit/7c947134510c3d6f7003ff2231380dcb9e027312) | docs: add project overview and roadmap |
+| 2026-12-30T20:15:27Z | [`c3a1c9502325`](https://github.com//commit/c3a1c9502325242c9a7589736a73343e0d33159d) | chore: add Android gitignore |
+| 2026-12-30T20:15:25Z | [`1af8026a4103`](https://github.com//commit/1af8026a4103fea7d7981e6d1358c496728f79ca) | feat: add initial Persian RTL activity |
+| 2026-12-30T20:15:23Z | [`fa4ddc127b92`](https://github.com//commit/fa4ddc127b924b027f9931befad60b6c922f96c7) | feat: add Android launcher manifest |
+| 2026-12-30T20:15:21Z | [`d92a56f1b668`](https://github.com//commit/d92a56f1b6682aed241c94b06e117325143317ca) | build: add Android app module |
+| 2026-12-30T20:15:19Z | [`e4a54faffbc9`](https://github.com//commit/e4a54faffbc967b51f0880a9254ae1c2e90b1463) | chore: configure Gradle |
+| 2026-12-30T20:15:18Z | [`e25ccac54003`](https://github.com//commit/e25ccac5400386a9e32e28de585085175abda3dc) | chore: add Android Gradle plugin |
+| 2026-12-30T20:15:15Z | [`73db7acf0f7b`](https://github.com//commit/73db7acf0f7bb5a1c866303e7a1b764a8aa40b14) | chore: initialize Android project |
+
+### 10.3 حدود ممیزی فایل‌ها و patch
+
+برای تمام 58 commit، SHA، تاریخ و subject از فهرست commitهای GitHub استخراج شده است. در این دور، جزئیات فایل‌های تغییرکرده و patch به‌صورت جداگانه برای تک‌تک commitها واکشی نشده؛ بنابراین این فهرست را نباید ممیزی per-file کامل یا جایگزین diff دانست. نمونه‌های بررسی مستقیم patch در commitهای اخیر شامل اصلاح مستندات انتشار، حذف کنترل تکراری پوسته، اصلاح مقداردهی حالت تاریک و پالت رنگ بوده است. برای بررسی دقیق فایل/patch هر commit، لینک همان commit در جدول موجود است.
+
+### 10.4 وضعیت نتیجه تست
+
+این جدول صرفاً تاریخچه Git است. وجود commit با پیشوند `test` یا `ci` به معنی PASS نیست. نتیجه build و test باید از run متناظر GitHub Actions و log همان run استخراج شود.
