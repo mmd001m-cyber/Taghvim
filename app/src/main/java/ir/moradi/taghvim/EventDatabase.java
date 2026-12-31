@@ -5,6 +5,8 @@ import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
+import android.icu.util.Calendar;
+import android.icu.util.ULocale;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import java.util.ArrayList;
@@ -31,6 +33,21 @@ public final class EventDatabase extends SQLiteOpenHelper {
         if(oldVersion<2)db.execSQL("ALTER TABLE events ADD COLUMN reminder_at INTEGER NOT NULL DEFAULT 0");
     }
     private EventItem read(Cursor c){return new EventItem(c.getLong(0),c.getString(1),c.getLong(2),c.getInt(3),c.getInt(4),c.getInt(5));}
+    private static boolean isValidJalaliDate(int year,int month,int day) {
+        if(year<1200 || year>1600 || month<1 || month>12 || day<1) return false;
+        try {
+            Calendar check=Calendar.getInstance(new ULocale("fa_IR@calendar=persian"));
+            check.setLenient(false);
+            check.clear();
+            check.set(Calendar.YEAR,year);
+            check.set(Calendar.MONTH,month-1);
+            check.set(Calendar.DAY_OF_MONTH,day);
+            check.getTimeInMillis();
+            return true;
+        } catch(IllegalArgumentException ex) {
+            return false;
+        }
+    }
     private String[] columns={"id","title","reminder_at","jy","jm","jd"};
     public long addEvent(String title,int year,int month,int day,long reminderAt){
         ContentValues v=new ContentValues();v.put("title",title.trim());v.put("jy",year);v.put("jm",month);v.put("jd",day);
@@ -82,7 +99,7 @@ public final class EventDatabase extends SQLiteOpenHelper {
             for(int i=0;i<events.length();i++){
                 JSONObject o=events.getJSONObject(i);String title=o.getString("title").trim();
                 int y=o.getInt("year"),m=o.getInt("month"),d=o.getInt("day");long reminder=o.optLong("reminderAt",0);
-                if(title.isEmpty()||y<1200||y>1600||m<1||m>12||d<1||d>31)continue;
+                if(title.isEmpty()||!isValidJalaliDate(y,m,d)||reminder<0)continue;
                 ContentValues v=new ContentValues();v.put("title",title);v.put("jy",y);v.put("jm",m);v.put("jd",d);
                 v.put("created_at",System.currentTimeMillis());v.put("reminder_at",reminder);
                 if(db.insert("events",null,v)>0)count++;
