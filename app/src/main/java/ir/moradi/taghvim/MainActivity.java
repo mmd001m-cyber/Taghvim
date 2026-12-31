@@ -218,34 +218,56 @@ public final class MainActivity extends Activity {
                 }
                 daysPanel.addView(row);
             }
+        }else if(viewMode==1){
+            // Build the week from real calendar dates so weeks crossing month/year
+            // boundaries remain complete and selectable.
+            Calendar weekDate=(Calendar)calendar.clone();
+            weekDate.set(Calendar.DAY_OF_MONTH,selectedDay);
+            weekDate.add(Calendar.DAY_OF_MONTH,-(weekDate.get(Calendar.DAY_OF_WEEK)%7));
+            LinearLayout row=new LinearLayout(this);
+            for(int i=0;i<7;i++){
+                int day=weekDate.get(Calendar.DAY_OF_MONTH);
+                int cellMonth=weekDate.get(Calendar.MONTH);
+                int cellYear=weekDate.get(Calendar.YEAR);
+                boolean selected=cellMonth==calendar.get(Calendar.MONTH)&&cellYear==calendar.get(Calendar.YEAR)&&day==selectedDay;
+                TextView date=label(faDigits(String.valueOf(day)),16,selected?Color.WHITE:INK,selected);
+                date.setBackground(shape(selected?PURPLE:Color.TRANSPARENT,24));
+                if(cellMonth!=calendar.get(Calendar.MONTH)) date.setTextColor(MUTED);
+                final long selectedMillis=weekDate.getTimeInMillis();
+                date.setOnClickListener(v->{
+                    calendar.setTimeInMillis(selectedMillis);
+                    selectedDay=calendar.get(Calendar.DAY_OF_MONTH);
+                    renderCalendar();
+                });
+                row.addView(date,new LinearLayout.LayoutParams(0,dp(64),1));
+                weekDate.add(Calendar.DAY_OF_MONTH,1);
+            }
+            daysPanel.addView(row);
         }else{
-            int first,offset=0;
-            if(viewMode==1){
+            int offset=0;
+            if(viewMode==2){
                 calendar.set(Calendar.DAY_OF_MONTH,selectedDay);
-                offset=calendar.get(Calendar.DAY_OF_WEEK)%7;
-                first=selectedDay-offset;
-            }else if(viewMode==2) first=selectedDay;
-            else{
+                TextView date=label(faDigits(String.valueOf(selectedDay)),28,PURPLE,true);
+                daysPanel.addView(date,new LinearLayout.LayoutParams(-1,dp(96)));
+            }else{
                 calendar.set(Calendar.DAY_OF_MONTH,1);
                 offset=calendar.get(Calendar.DAY_OF_WEEK)%7;
-                first=1-offset;
-            }
-            int count=viewMode==1?7:viewMode==2?1:viewMode==0?offset+max:max;
-            int cols=viewMode==2?1:7;
-            for(int base=0;base<count;base+=cols){
-                LinearLayout row=new LinearLayout(this);
-                for(int c=0;c<cols;c++){
-                    int day=first+base+c;
-                    TextView date;
-                    if(day>=1&&day<=max){
-                        final int chosen=day;boolean selected=day==selectedDay;
-                        date=label(faDigits(String.valueOf(day)),viewMode==2?28:15,selected?Color.WHITE:INK,selected);
-                        date.setBackground(shape(selected?PURPLE:Color.TRANSPARENT,24));
-                        date.setOnClickListener(v->{selectedDay=chosen;renderCalendar();});
-                    }else date=label("",14,MUTED,false);
-                    row.addView(date,new LinearLayout.LayoutParams(0,dp(viewMode==2?96:44),1));
+                int count=offset+max;
+                for(int base=0;base<count;base+=7){
+                    LinearLayout row=new LinearLayout(this);
+                    for(int col=0;col<7;col++){
+                        int day=base+col-offset+1;
+                        TextView date;
+                        if(day>=1&&day<=max){
+                            final int chosen=day;boolean selected=day==selectedDay;
+                            date=label(faDigits(String.valueOf(day)),15,selected?Color.WHITE:INK,selected);
+                            date.setBackground(shape(selected?PURPLE:Color.TRANSPARENT,24));
+                            date.setOnClickListener(v->{selectedDay=chosen;renderCalendar();});
+                        }else date=label("",14,MUTED,false);
+                        row.addView(date,new LinearLayout.LayoutParams(0,dp(44),1));
+                    }
+                    daysPanel.addView(row);
                 }
-                daysPanel.addView(row);
             }
         }
         String modeLabel=new String[]{"ماه","هفته","روز","سال"}[viewMode];
