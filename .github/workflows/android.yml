@@ -1,7 +1,7 @@
 name: Android CI and Release Candidate
 on:
   push:
-    branches: [ main ]
+    branches: [ main, 'release/**' ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
@@ -27,27 +27,50 @@ jobs:
         run: |
           if [ -n "$KEYSTORE_BASE64" ]; then
             echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/taghvim-release.jks"
+            test -s "$RUNNER_TEMP/taghvim-release.jks"
             echo "TAGHVIM_STORE_FILE=$RUNNER_TEMP/taghvim-release.jks" >> "$GITHUB_ENV"
           else
-            echo "No release keystore configured; building unsigned release APK."
+            echo "No release keystore configured; unsigned release will be produced."
           fi
       - name: Build debug APK
         run: gradle assembleDebug
-      - name: Build release APK
+      - name: Build signed release APK
+        id: signed_release
+        continue-on-error: true
         env:
           TAGHVIM_STORE_PASSWORD: ${{ secrets.TAGHVIM_STORE_PASSWORD }}
           TAGHVIM_KEY_ALIAS: ${{ secrets.TAGHVIM_KEY_ALIAS }}
           TAGHVIM_KEY_PASSWORD: ${{ secrets.TAGHVIM_KEY_PASSWORD }}
-        run: gradle assembleRelease
-      - name: Report signing state
-        if: always()
-        env:
-          KEYSTORE_BASE64: ${{ secrets.TAGHVIM_KEYSTORE_BASE64 }}
         run: |
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "Release signing keystore was provided."
+          if [ -z "$TAGHVIM_STORE_FILE" ] || [ -z "$TAGHVIM_STORE_PASSWORD" ] || [ -z "$TAGHVIM_KEY_ALIAS" ] || [ -z "$TAGHVIM_KEY_PASSWORD" ]; then
+            echo "Signing secrets incomplete; signed build skipped."
+            exit 1
+          fi
+          gradle assembleRelease
+      - name: Build unsigned release fallback
+        if: steps.signed_release.outcome == 'failure'
+        env:
+          TAGHVIM_STORE_FILE: ""
+          TAGHVIM_STORE_PASSWORD: ""
+          TAGHVIM_KEY_ALIAS: ""
+          TAGHVIM_KEY_PASSWORD: ""
+        run: gradle assembleRelease --rerun-tasks
+      - name: Verify release APK and report signing
+        if: always()
+        run: |
+          APK="app/build/outputs/apk/release/app-release.apk"
+          if [ -f "$APK" ]; then
+            APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)"
+            if [ -n "$APKSIGNER" ] && "$APKSIGNER" verify "$APK" >/dev/null 2>&1; then
+              echo "Release APK signature verified."
+              echo "SIGNING_STATUS=signed" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "::warning::Release APK exists but has no verifiable signature."
+              echo "SIGNING_STATUS=unsigned" >> "$GITHUB_STEP_SUMMARY"
+            fi
           else
-            echo "::warning::Release APK is unsigned. Add TAGHVIM_KEYSTORE_BASE64, TAGHVIM_STORE_PASSWORD, TAGHVIM_KEY_ALIAS and TAGHVIM_KEY_PASSWORD repository secrets for an installable signed release."
+            echo "::error::Release APK was not produced."
+            exit 1
           fi
       - name: Upload APKs
         uses: actions/upload-artifact@v4
