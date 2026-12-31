@@ -32,7 +32,7 @@ public final class MainActivity extends Activity {
     private final Calendar calendar = Calendar.getInstance(new ULocale("fa_IR@calendar=persian"));
     private EventDatabase database;
     private HolidayCalendar holidayCalendar;
-    private LinearLayout root, daysPanel, eventsPanel;
+    private LinearLayout root, daysPanel, eventsPanel, notesPanel;
     private TextView monthTitle, selectedLabel, todayLabel;
     private int selectedDay;
     private int viewMode=0;
@@ -90,81 +90,106 @@ public final class MainActivity extends Activity {
     private void buildScreen(){
         root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(BG);
         root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-        LinearLayout toolbar=new LinearLayout(this);toolbar.setGravity(Gravity.CENTER_VERTICAL);toolbar.setPadding(dp(18),dp(12),dp(18),dp(8));
-        LinearLayout brand=new LinearLayout(this);brand.setOrientation(LinearLayout.VERTICAL);
-        TextView title=label("تقویم من",25,INK,true);title.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);
-        TextView subtitle=label("برنامه‌ریزی روزهای شما",12,MUTED,false);subtitle.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);
-        brand.addView(title);brand.addView(subtitle);
-        toolbar.addView(brand,new LinearLayout.LayoutParams(0,-2,1));
+
+        // Google Calendar-inspired app bar: compact navigation, month heading and actions.
+        LinearLayout toolbar=new LinearLayout(this);toolbar.setGravity(Gravity.CENTER_VERTICAL);
+        toolbar.setPadding(dp(12),dp(8),dp(12),dp(8));
+        Button menu=action("☰",false);menu.setMinWidth(dp(44));
+        menu.setOnClickListener(v->showNavigationMenu());
+        toolbar.addView(menu,new LinearLayout.LayoutParams(dp(44),dp(44)));
+        LinearLayout heading=new LinearLayout(this);heading.setOrientation(LinearLayout.VERTICAL);
+        monthTitle=label("",20,INK,true);monthTitle.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);
+        TextView subtitle=label("تقویم",11,MUTED,false);subtitle.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);
+        heading.addView(monthTitle);heading.addView(subtitle);
+        LinearLayout.LayoutParams hparams=new LinearLayout.LayoutParams(0,-2,1);hparams.rightMargin=dp(10);
+        toolbar.addView(heading,hparams);
         Button today=action("امروز",false);today.setOnClickListener(v->{
             Calendar now=Calendar.getInstance(new ULocale("fa_IR@calendar=persian"));
             calendar.setTimeInMillis(now.getTimeInMillis());selectedDay=calendar.get(Calendar.DAY_OF_MONTH);renderCalendar();
         });
-        toolbar.addView(today,new LinearLayout.LayoutParams(-2,dp(42)));
-        Button themeButton=action(darkMode?"روشن":"تاریک",false);
-        themeButton.setOnClickListener(v->{
-            darkMode=!darkMode;
-            getPreferences(MODE_PRIVATE).edit().putBoolean("dark_mode",darkMode).apply();
-            recreate();
-        });
-        toolbar.addView(themeButton,new LinearLayout.LayoutParams(-2,dp(42)));
+        toolbar.addView(today,new LinearLayout.LayoutParams(-2,dp(40)));
+        Button search=action("⌕",false);search.setMinWidth(dp(42));search.setOnClickListener(v->showSearchDialog());
+        toolbar.addView(search,new LinearLayout.LayoutParams(dp(42),dp(40)));
+        Button theme=action(darkMode?"☀":"☾",false);theme.setMinWidth(dp(42));
+        theme.setOnClickListener(v->{darkMode=!darkMode;getPreferences(MODE_PRIVATE).edit().putBoolean("dark_mode",darkMode).apply();recreate();});
+        toolbar.addView(theme,new LinearLayout.LayoutParams(dp(42),dp(40)));
         root.addView(toolbar);
-        LinearLayout tools=new LinearLayout(this);
-        tools.setPadding(dp(16),0,dp(16),dp(8));
-        Button search=action("جستجو",false), backup=action("پشتیبان",false), restore=action("بازیابی",false);
-        search.setOnClickListener(v->showSearchDialog());
-        backup.setOnClickListener(v->{Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT);i.setType("application/json");i.putExtra(Intent.EXTRA_TITLE,"taghvim-backup.json");startActivityForResult(i,REQUEST_BACKUP_EXPORT);});
-        restore.setOnClickListener(v->{Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.setType("application/json");i.addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(i,REQUEST_BACKUP_IMPORT);});
-        tools.addView(search,new LinearLayout.LayoutParams(0,dp(42),1));
-        tools.addView(backup,new LinearLayout.LayoutParams(0,dp(42),1));
-        tools.addView(restore,new LinearLayout.LayoutParams(0,dp(42),1));
-        root.addView(tools);
+
+        LinearLayout controls=new LinearLayout(this);controls.setGravity(Gravity.CENTER_VERTICAL);
+        controls.setPadding(dp(12),0,dp(12),dp(8));
+        Button prev=action("‹",false),next=action("›",false);
+        prev.setTextSize(24);next.setTextSize(24);
+        prev.setOnClickListener(v->changeMonth(-1));next.setOnClickListener(v->changeMonth(1));
+        controls.addView(prev,new LinearLayout.LayoutParams(dp(42),dp(40)));
+        controls.addView(next,new LinearLayout.LayoutParams(dp(42),dp(40)));
+        controls.addView(new View(this),new LinearLayout.LayoutParams(0,1,1));
+        viewControls=new LinearLayout(this);viewControls.setGravity(Gravity.CENTER);
+        String[] names={"ماه","هفته","روز","سال"};
+        for(int i=0;i<names.length;i++){
+            final int mode=i;Button b=action(names[i],false);
+            b.setOnClickListener(v->{viewMode=mode;renderCalendar();});
+            viewControls.addView(b,new LinearLayout.LayoutParams(-2,dp(38)));
+        }
+        controls.addView(viewControls);
+        root.addView(controls);
 
         ScrollView page=new ScrollView(this);page.setFillViewport(true);
         LinearLayout content=new LinearLayout(this);content.setOrientation(LinearLayout.VERTICAL);
-        content.setPadding(dp(16),dp(8),dp(16),dp(16));content.setClipToPadding(false);
-
+        content.setPadding(dp(8),dp(4),dp(8),dp(84));content.setClipToPadding(false);
         LinearLayout monthCard=new LinearLayout(this);monthCard.setOrientation(LinearLayout.VERTICAL);
-        monthCard.setPadding(dp(12),dp(10),dp(12),dp(12));monthCard.setBackground(shape(SURFACE,24));monthCard.setElevation(dp(2));
-        LinearLayout nav=new LinearLayout(this);nav.setGravity(Gravity.CENTER_VERTICAL);
-        Button prev=action("‹",false),next=action("›",false);
-        prev.setTextSize(24);next.setTextSize(24);
-        monthTitle=label("",19,INK,true);
-        nav.addView(prev,new LinearLayout.LayoutParams(dp(48),dp(44)));
-        nav.addView(monthTitle,new LinearLayout.LayoutParams(0,dp(44),1));
-        nav.addView(next,new LinearLayout.LayoutParams(dp(48),dp(44)));
-        prev.setOnClickListener(v->changeMonth(-1));next.setOnClickListener(v->changeMonth(1));
-        monthCard.addView(nav);
+        monthCard.setPadding(dp(4),dp(4),dp(4),dp(8));monthCard.setBackground(shape(SURFACE,16));
         LinearLayout week=new LinearLayout(this);week.setOrientation(LinearLayout.HORIZONTAL);
-        for(String day:WEEKDAYS)week.addView(label(day,12,MUTED,true),new LinearLayout.LayoutParams(0,dp(38),1));
+        for(String day:WEEKDAYS)week.addView(label(day,12,MUTED,true),new LinearLayout.LayoutParams(0,dp(36),1));
         weekdayHeader=week;monthCard.addView(week);
-        viewControls=new LinearLayout(this);viewControls.setGravity(Gravity.CENTER);viewControls.setPadding(0,dp(4),0,dp(6));
-        String[] viewNames={"ماه","هفته","روز","سال"};
-        for(int i=0;i<viewNames.length;i++){
-            final int mode=i;Button choice=action(viewNames[i],false);
-            choice.setOnClickListener(v->{viewMode=mode;renderCalendar();});
-            viewControls.addView(choice,new LinearLayout.LayoutParams(0,dp(38),1));
-        }
-        monthCard.addView(viewControls);
         daysPanel=new LinearLayout(this);daysPanel.setOrientation(LinearLayout.VERTICAL);monthCard.addView(daysPanel);
         content.addView(monthCard,new LinearLayout.LayoutParams(-1,-2));
 
         LinearLayout agendaHeader=new LinearLayout(this);agendaHeader.setGravity(Gravity.CENTER_VERTICAL);
-        selectedLabel=label("",17,INK,true);selectedLabel.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);
-        agendaHeader.addView(selectedLabel,new LinearLayout.LayoutParams(0,dp(58),1));
-        Button add=action("+ رویداد جدید",true);add.setOnClickListener(v->showAddDialog());
-        agendaHeader.addView(add,new LinearLayout.LayoutParams(-2,dp(44)));
+        selectedLabel=label("",16,INK,true);selectedLabel.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);
+        agendaHeader.addView(selectedLabel,new LinearLayout.LayoutParams(0,dp(54),1));
         content.addView(agendaHeader);
-
-        LinearLayout agendaCard=new LinearLayout(this);agendaCard.setOrientation(LinearLayout.VERTICAL);
-        agendaCard.setPadding(dp(12),dp(8),dp(12),dp(8));agendaCard.setBackground(shape(SURFACE,20));agendaCard.setElevation(dp(1));
         eventsPanel=new LinearLayout(this);eventsPanel.setOrientation(LinearLayout.VERTICAL);
-        agendaCard.addView(eventsPanel);
-        content.addView(agendaCard,new LinearLayout.LayoutParams(-1,-2));
-        TextView footer=label("تقویم خورشیدی  •  ساخته‌شده توسط محمد مرادی",11,MUTED,false);
-        content.addView(footer,new LinearLayout.LayoutParams(-1,-2));
+        content.addView(eventsPanel,new LinearLayout.LayoutParams(-1,-2));
+
+        LinearLayout noteCard=new LinearLayout(this);noteCard.setOrientation(LinearLayout.VERTICAL);
+        noteCard.setPadding(dp(14),dp(10),dp(14),dp(10));noteCard.setBackground(shape(SURFACE,16));
+        LinearLayout noteHeader=new LinearLayout(this);noteHeader.setGravity(Gravity.CENTER_VERTICAL);
+        TextView noteTitle=label("یادداشت این روز",15,INK,true);noteTitle.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);
+        noteHeader.addView(noteTitle,new LinearLayout.LayoutParams(0,dp(42),1));
+        Button editNote=action("ویرایش یادداشت",false);editNote.setOnClickListener(v->showDailyNoteDialog());
+        noteHeader.addView(editNote,new LinearLayout.LayoutParams(-2,dp(38)));
+        noteCard.addView(noteHeader);
+        notesPanel=new LinearLayout(this);notesPanel.setOrientation(LinearLayout.VERTICAL);
+        noteCard.addView(notesPanel);
+        LinearLayout.LayoutParams noteParams=new LinearLayout.LayoutParams(-1,-2);noteParams.topMargin=dp(10);
+        content.addView(noteCard,noteParams);
+
+        LinearLayout tools=new LinearLayout(this);tools.setGravity(Gravity.CENTER);
+        Button backup=action("پشتیبان‌گیری",false),restore=action("بازیابی",false);
+        backup.setOnClickListener(v->{Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT);i.setType("application/json");i.putExtra(Intent.EXTRA_TITLE,"taghvim-backup.json");startActivityForResult(i,REQUEST_BACKUP_EXPORT);});
+        restore.setOnClickListener(v->{Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.setType("application/json");i.addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(i,REQUEST_BACKUP_IMPORT);});
+        tools.addView(backup,new LinearLayout.LayoutParams(0,dp(42),1));tools.addView(restore,new LinearLayout.LayoutParams(0,dp(42),1));
+        content.addView(tools);
         page.addView(content);root.addView(page,new LinearLayout.LayoutParams(-1,0,1));
+
+        // Floating action button, matching the familiar calendar create action.
+        Button fab=action("＋  ایجاد",true);fab.setTextSize(16);
+        fab.setElevation(dp(8));fab.setOnClickListener(v->showAddDialog());
+        LinearLayout fabRow=new LinearLayout(this);fabRow.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL);
+        fabRow.setPadding(dp(18),0,dp(18),dp(12));fabRow.addView(fab,new LinearLayout.LayoutParams(-2,dp(52)));
+        root.addView(fabRow);
         setContentView(root);
+    }
+
+    private void showNavigationMenu(){
+        String[] items={"نمای ماه","نمای هفته","نمای روز","نمای سال","جستجوی رویداد","پشتیبان‌گیری","بازیابی","حالت روشن/تاریک"};
+        new AlertDialog.Builder(this).setTitle("تقویم").setItems(items,(d,which)->{
+            if(which<4){viewMode=which;renderCalendar();}
+            else if(which==4)showSearchDialog();
+            else if(which==5){Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT);i.setType("application/json");i.putExtra(Intent.EXTRA_TITLE,"taghvim-backup.json");startActivityForResult(i,REQUEST_BACKUP_EXPORT);}
+            else if(which==6){Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.setType("application/json");i.addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(i,REQUEST_BACKUP_IMPORT);}
+            else {darkMode=!darkMode;getPreferences(MODE_PRIVATE).edit().putBoolean("dark_mode",darkMode).apply();recreate();}
+        }).show();
     }
     private void changeMonth(int delta){
         if(viewMode==3){
@@ -206,34 +231,56 @@ public final class MainActivity extends Activity {
                 }
                 daysPanel.addView(row);
             }
+        }else if(viewMode==1){
+            // Build the week from real calendar dates so weeks crossing month/year
+            // boundaries remain complete and selectable.
+            Calendar weekDate=(Calendar)calendar.clone();
+            weekDate.set(Calendar.DAY_OF_MONTH,selectedDay);
+            weekDate.add(Calendar.DAY_OF_MONTH,-(weekDate.get(Calendar.DAY_OF_WEEK)%7));
+            LinearLayout row=new LinearLayout(this);
+            for(int i=0;i<7;i++){
+                int day=weekDate.get(Calendar.DAY_OF_MONTH);
+                int cellMonth=weekDate.get(Calendar.MONTH);
+                int cellYear=weekDate.get(Calendar.YEAR);
+                boolean selected=cellMonth==calendar.get(Calendar.MONTH)&&cellYear==calendar.get(Calendar.YEAR)&&day==selectedDay;
+                TextView date=label(faDigits(String.valueOf(day)),16,selected?Color.WHITE:INK,selected);
+                date.setBackground(shape(selected?PURPLE:Color.TRANSPARENT,24));
+                if(cellMonth!=calendar.get(Calendar.MONTH)) date.setTextColor(MUTED);
+                final long selectedMillis=weekDate.getTimeInMillis();
+                date.setOnClickListener(v->{
+                    calendar.setTimeInMillis(selectedMillis);
+                    selectedDay=calendar.get(Calendar.DAY_OF_MONTH);
+                    renderCalendar();
+                });
+                row.addView(date,new LinearLayout.LayoutParams(0,dp(64),1));
+                weekDate.add(Calendar.DAY_OF_MONTH,1);
+            }
+            daysPanel.addView(row);
         }else{
-            int first,offset=0;
-            if(viewMode==1){
+            int offset=0;
+            if(viewMode==2){
                 calendar.set(Calendar.DAY_OF_MONTH,selectedDay);
-                offset=(calendar.get(Calendar.DAY_OF_WEEK)+5)%7;
-                first=selectedDay-offset;
-            }else if(viewMode==2) first=selectedDay;
-            else{
+                TextView date=label(faDigits(String.valueOf(selectedDay)),28,PURPLE,true);
+                daysPanel.addView(date,new LinearLayout.LayoutParams(-1,dp(96)));
+            }else{
                 calendar.set(Calendar.DAY_OF_MONTH,1);
                 offset=calendar.get(Calendar.DAY_OF_WEEK)%7;
-                first=1-offset;
-            }
-            int count=viewMode==1?7:viewMode==2?1:viewMode==0?offset+max:max;
-            int cols=viewMode==2?1:7;
-            for(int base=0;base<count;base+=cols){
-                LinearLayout row=new LinearLayout(this);
-                for(int c=0;c<cols;c++){
-                    int day=first+base+c;
-                    TextView date;
-                    if(day>=1&&day<=max){
-                        final int chosen=day;boolean selected=day==selectedDay;
-                        date=label(faDigits(String.valueOf(day)),viewMode==2?28:15,selected?Color.WHITE:INK,selected);
-                        date.setBackground(shape(selected?PURPLE:Color.TRANSPARENT,24));
-                        date.setOnClickListener(v->{selectedDay=chosen;renderCalendar();});
-                    }else date=label("",14,MUTED,false);
-                    row.addView(date,new LinearLayout.LayoutParams(0,dp(viewMode==2?96:44),1));
+                int count=offset+max;
+                for(int base=0;base<count;base+=7){
+                    LinearLayout row=new LinearLayout(this);
+                    for(int col=0;col<7;col++){
+                        int day=base+col-offset+1;
+                        TextView date;
+                        if(day>=1&&day<=max){
+                            final int chosen=day;boolean selected=day==selectedDay;
+                            date=label(faDigits(String.valueOf(day)),15,selected?Color.WHITE:INK,selected);
+                            date.setBackground(shape(selected?PURPLE:Color.TRANSPARENT,24));
+                            date.setOnClickListener(v->{selectedDay=chosen;renderCalendar();});
+                        }else date=label("",14,MUTED,false);
+                        row.addView(date,new LinearLayout.LayoutParams(0,dp(44),1));
+                    }
+                    daysPanel.addView(row);
                 }
-                daysPanel.addView(row);
             }
         }
         String modeLabel=new String[]{"ماه","هفته","روز","سال"}[viewMode];
@@ -275,7 +322,35 @@ public final class MainActivity extends Activity {
                 LinearLayout.LayoutParams ip=new LinearLayout.LayoutParams(-1,-2);ip.bottomMargin=dp(8);eventsPanel.addView(item,ip);
             }
         }
+        renderDailyNote();
     }
+
+    private void renderDailyNote(){
+        if(notesPanel==null)return;
+        notesPanel.removeAllViews();
+        String note=database.noteForDay(year(),month(),selectedDay);
+        TextView body=label(note.isEmpty()?"برای این روز هنوز یادداشتی ثبت نشده است.":note,14,note.isEmpty()?MUTED:INK,false);
+        body.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);
+        body.setMinHeight(dp(48));
+        body.setTextIsSelectable(true);
+        notesPanel.addView(body,new LinearLayout.LayoutParams(-1,-2));
+    }
+
+    private void showDailyNoteDialog(){
+        EditText input=new EditText(this);
+        input.setGravity(Gravity.TOP|Gravity.RIGHT);
+        input.setMinLines(4);input.setMaxLines(10);input.setTextDirection(View.TEXT_DIRECTION_RTL);
+        input.setHint("یادداشت‌ها و کارهای این روز را بنویس...");
+        input.setText(database.noteForDay(year(),month(),selectedDay));
+        LinearLayout form=new LinearLayout(this);form.setOrientation(LinearLayout.VERTICAL);
+        form.setPadding(dp(16),dp(8),dp(16),dp(4));form.addView(input,new LinearLayout.LayoutParams(-1,-2));
+        new AlertDialog.Builder(this).setTitle("یادداشت روز")
+            .setView(form).setNegativeButton("انصراف",null)
+            .setNeutralButton("پاک کردن",(d,w)->{database.saveNote(year(),month(),selectedDay,"");renderDailyNote();})
+            .setPositiveButton("ذخیره",(d,w)->{database.saveNote(year(),month(),selectedDay,input.getText().toString());renderDailyNote();})
+            .show();
+    }
+
     private void showSearchDialog(){
         EditText query=new EditText(this);query.setSingleLine(true);query.setHint("عنوان رویداد را جستجو کن");
         new AlertDialog.Builder(this).setTitle("جستجوی رویداد").setView(query)

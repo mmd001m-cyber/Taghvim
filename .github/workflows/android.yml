@@ -1,7 +1,7 @@
 name: Android CI and Release Candidate
 on:
   push:
-    branches: [ main ]
+    branches: [ main, 'release/**', 'feature/**' ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
@@ -27,34 +27,74 @@ jobs:
         run: |
           if [ -n "$KEYSTORE_BASE64" ]; then
             echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/taghvim-release.jks"
+            test -s "$RUNNER_TEMP/taghvim-release.jks"
             echo "TAGHVIM_STORE_FILE=$RUNNER_TEMP/taghvim-release.jks" >> "$GITHUB_ENV"
           else
-            echo "No release keystore configured; building unsigned release APK."
+            echo "No release keystore configured; unsigned release will be produced."
           fi
       - name: Build debug APK
         run: gradle assembleDebug
-      - name: Build release APK
+      - name: Build signed release APK
+        id: signed_release
+        continue-on-error: true
         env:
           TAGHVIM_STORE_PASSWORD: ${{ secrets.TAGHVIM_STORE_PASSWORD }}
           TAGHVIM_KEY_ALIAS: ${{ secrets.TAGHVIM_KEY_ALIAS }}
           TAGHVIM_KEY_PASSWORD: ${{ secrets.TAGHVIM_KEY_PASSWORD }}
-        run: gradle assembleRelease
-      - name: Report signing state
-        if: always()
-        env:
-          KEYSTORE_BASE64: ${{ secrets.TAGHVIM_KEYSTORE_BASE64 }}
         run: |
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "Release signing keystore was provided."
+          if [ -z "$TAGHVIM_STORE_FILE" ] || [ -z "$TAGHVIM_STORE_PASSWORD" ] || [ -z "$TAGHVIM_KEY_ALIAS" ] || [ -z "$TAGHVIM_KEY_PASSWORD" ]; then
+            echo "Signing secrets incomplete; signed build skipped."
+            exit 1
+          fi
+          gradle assembleRelease
+      - name: Build unsigned release fallback
+        if: steps.signed_release.outcome == 'failure'
+        env:
+          TAGHVIM_STORE_FILE: ""
+          TAGHVIM_STORE_PASSWORD: ""
+          TAGHVIM_KEY_ALIAS: ""
+          TAGHVIM_KEY_PASSWORD: ""
+        run: |
+          rm -rf app/build/outputs/apk/release
+          gradle assembleRelease --rerun-tasks
+      - name: Verify release APK and report signing
+        if: always()
+        run: |
+          echo "Release output files:"
+          find app/build/outputs/apk/release -maxdepth 2 -type f -name '*.apk' -print || true
+          APK="$(find app/build/outputs/apk/release -type f -name '*.apk' | head -n 1)"
+          if [ -n "$APK" ]; then
+            APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)"
+            if [ -n "$APKSIGNER" ] && "$APKSIGNER" verify "$APK" >/dev/null 2>&1; then
+              echo "Release APK signature verified: $APK"
+              echo "signed" > "$RUNNER_TEMP/taghvim-signing-status"
+              echo "SIGNING_STATUS=signed" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "::warning::Release APK is present but unsigned: $APK"
+              echo "unsigned" > "$RUNNER_TEMP/taghvim-signing-status"
+              echo "SIGNING_STATUS=unsigned" >> "$GITHUB_STEP_SUMMARY"
+            fi
           else
-            echo "::warning::Release APK is unsigned. Add TAGHVIM_KEYSTORE_BASE64, TAGHVIM_STORE_PASSWORD, TAGHVIM_KEY_ALIAS and TAGHVIM_KEY_PASSWORD repository secrets for an installable signed release."
+            echo "::error::No release APK was produced."
+            exit 1
           fi
       - name: Upload APKs
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: taghvim-android-apks
           path: |
             app/build/outputs/apk/debug/*.apk
+            app/build/outputs/apk/release/**/*.apk
             app/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 30
+      - name: Enforce signed release for publishable build
+        if: always()
+        run: |
+          STATUS="$(cat "$RUNNER_TEMP/taghvim-signing-status" 2>/dev/null || echo missing)"
+          if [ "$STATUS" != "signed" ]; then
+            echo "::error::Publishable release is blocked: release APK is not signed with the configured release key (status: $STATUS). Debug/unsigned APKs are test artifacts only."
+            exit 1
+          fi
+          echo "Publishable release signing requirement satisfied."

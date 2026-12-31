@@ -1,0 +1,43 @@
+{
+  "year": 1406,
+  "schemaVersion": 1,
+  "dataVersion": "1406.1.0",
+  "source": "تقویم رسمی کشور سال ۱۴۰۶؛ استخراج و تنظیم شورای مرکز تقویم مؤسسه ژئوفیزیک دانشگاه تهران؛ مناسبت‌ها مصوب شورای فرهنگ عمومی کشور",
+  "sourceUrl": "https://calendar.ut.ac.ir/",
+  "sourceDocument": "تقویم رسمی سال ۱۴۰۶ هجری شمسی، نسخه نهایی",
+  "coverage": "national+religious official holidays",
+  "notes": [
+    "تعطیلات رسمی سال ۱۴۰۶ از جدول تقویم رسمی استخراج شده‌اند.",
+    "تاریخ‌های قمری مطابق جدول رسمی سالانه هستند و نباید با تبدیل محاسباتی جایگزین شوند.",
+    "در صورت اصلاح رسمی تقویم یا اعلام رؤیت هلال، این داده باید با نسخه اصلاح‌شده جایگزین شود."
+  ],
+  "items": [
+    {"id":"1406-nowruz-1","date":"1406-01-01","title":{"fa":"آغاز نوروز","en":"Nowruz"},"isHoliday":true,"categories":["national","nowruz"]},
+    {"id":"1406-nowruz-2","date":"1406-01-02","title":{"fa":"عید نوروز","en":"Nowruz"},"isHoliday":true,"categories":["national","nowruz"]},
+    {"id":"1406-nowruz-3","date":"1406-01-03","title":{"fa":"عید نوروز","en":"Nowruz"},"isHoliday":true,"categories":["national","nowruz"]},
+    {"id":"1406-nowruz-4","date":"1406-01-04","title":{"fa":"عید نوروز","en":"Nowruz"},"isHoliday":true,"categories":["national","nowruz"]},
+    {"id":"1406-islamic-republic-day","date":"1406-01-12","title":{"fa":"روز جمهوری اسلامی ایران","en":"Islamic Republic Day"},"isHoliday":true,"categories":["national"]},
+    {"id":"1406-sizdah-bedar","date":"1406-01-13","title":{"fa":"روز طبیعت (سیزده‌به‌در)","en":"Nature Day"},"isHoliday":true,"categories":["national","nowruz"]},
+    {"id":"1406-martyrdom-imam-sadiq","date":"1406-01-14","title":{"fa":"شهادت امام جعفر صادق","en":"Martyrdom of Imam Ja'far al-Sadiq"},"isHoliday":true,"categories":["religious"]},
+    {"id":"1406-eid-adha","date":"1406-02-27","title":{"fa":"عید سعید قربان","en":"Eid al-Adha"},"isHoliday":true,"categories":["religious"]},
+    {"id":"1406-eid-ghadir","date":"1406-03-04","title":{"fa":"عید سعید غدیر خم","en":"Eid al-Ghadir"},"isHoliday":true,"categories":["religious"]},
+    {"id":"1406-demise-imam-khomeini","date":"1406-03-14","title":{"fa":"رحلت امام خمینی","en":"Demise of Imam Khomeini"},"isHoliday":true,"categories":["national"]},
+    {"id":"1406-khordad-15","date":"1406-03-15","title":{"fa":"قیام ۱۵ خرداد","en":"15 Khordad Uprising"},"isHoliday":true,"categories":["national"]},
+    {"id":"1406-tasua","date":"1406-03-24","title":{"fa":"تاسوعای حسینی","en":"Tasua"},"isHoliday":true,"categories":["religious"]},
+    {"id":"1406-ashura","date":"1406-03-25","title":{"fa":"عاشورای حسینی","en":"Ashura"},"isHoliday":true,"categories":["religious"]},
+    {"id":"1406-arbaeen","date":"1406-05-03","title":{"fa":"اربعین حسینی","en":"Arbaeen"},"isHoliday":true,"categories":["religious"]},
+    {"id":"1406-demise-prophet","date":"1406-05-11","title":{"fa":"رحلت رسول اکرم و شهادت امام حسن مجتبی","en":"Demise of the Prophet; Martyrdom of Imam Hasan"},"isHoliday":true,"categories":["religious"]},
+    {"id":"1406-martyrdom-imam-reza","date":"1406-05-12","title":{"fa":"شهادت امام رضا","en":"Martyrdom of Imam Reza"},"isHoliday":true,"categories":["religious"]},
+    {"id":"1406-martyrdom-imam-askari","date":"1406-05-20","title":{"fa":"شهادت امام حسن عسکری","en":"Martyrdom of Imam Hasan al-Askari"},"isHoliday":true,"categories":["religious"]},
+    {"id":"1406-mawlid-prophet","date":"1406-05-29","title":{"fa":"میلاد رسول اکرم و امام جعفر صادق","en":"Birthday of the Prophet and Imam Ja'far al-Sadiq"},"isHoliday":true,"categories":["religious"]},
+    {"id":"1406-martyrdom-fatimah","date":"1406-08-11","title":{"fa":"شهادت حضرت فاطمه زهرا","en":"Martyrdom of Fatimah al-Zahra"},"isHoliday":true,"categories":["religious"]},
+    {"id":"1406-birthday-imam-ali","date":"1406-09-21","title":{"fa":"ولادت امام علی و روز پدر","en":"Birthday of Imam Ali; Father's Day"},"isHoliday":true,"categories":["religious"]},
+    {"id":"1406-mabath","date":"1406-10-05","title":{"fa":"مبعث رسول اکرم","en":"Mab'ath"},"isHoliday":true,"categories":["religious"]},
+    {"id":"1406-mid-shaban","date":"1406-10-23","title":{"fa":"ولادت حضرت قائم و نیمه شعبان","en":"Mid-Sha'ban; Birthday of Imam Mahdi"},"isHoliday":true,"categories":["religious"]},
+    {"id":"1406-islamic-revolution","date":"1406-11-22","title":{"fa":"پیروزی انقلاب اسلامی","en":"Victory of the Islamic Revolution"},"isHoliday":true,"categories":["national"]},
+    {"id":"1406-martyrdom-imam-ali","date":"1406-11-28","title":{"fa":"شهادت حضرت علی","en":"Martyrdom of Imam Ali"},"isHoliday":true,"categories":["religious"]},
+    {"id":"1406-eid-fitr-1","date":"1406-12-08","title":{"fa":"عید سعید فطر","en":"Eid al-Fitr"},"isHoliday":true,"categories":["religious"]},
+    {"id":"1406-eid-fitr-2","date":"1406-12-09","title":{"fa":"تعطیل به مناسبت عید سعید فطر","en":"Eid al-Fitr holiday"},"isHoliday":true,"categories":["religious"]},
+    {"id":"1406-oil-nationalization","date":"1406-12-29","title":{"fa":"روز ملی شدن صنعت نفت ایران","en":"Nationalization of the Oil Industry"},"isHoliday":true,"categories":["national"]}
+  ]
+}
