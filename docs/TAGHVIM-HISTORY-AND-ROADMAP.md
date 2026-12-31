@@ -408,3 +408,20 @@ Taghvim («تقویم من») یک برنامه بومی Android برای تقو
 **نکات پیگیری:** تاریخ شمسی به ICU با locale مشخص متکی است؛ آزمون کبیسه، مرز سال و تطبیق روز هفته باید جداگانه وجود داشته باشد. CRUD رویداد با id پایدار پیاده‌سازی شده، اما patchها به‌تنهایی پوشش آزمون دیتابیس را نشان نمی‌دهند.
 
 **پوشش فعلی:** ۴۹ از ۶۹ commit؛ ۲۰ commit دیگر باقی مانده‌اند.
+
+
+## 22. ممیزی مستقیم فایل‌ها و patch — batch نهم
+
+۵ commit قدیمی‌تر از پایه اولیه پروژه بررسی شد:
+
+| Commit | فایل | یافته مستند از diff |
+|---|---|---|
+| `fa4ddc127b92` | `app/src/main/AndroidManifest.xml` | Manifest اولیه، label فارسی، supportsRtl، theme ساده و MainActivity به‌عنوان LAUNCHER با exported=true را تعریف می‌کند. در این نسخه permission خاصی برای اعلان یا storage وجود ندارد. |
+| `d92a56f1b668` | `app/build.gradle` | ماژول Android اولیه با namespace و applicationId یکسان، compile/target SDK 35، minSdk 23 و Java 17 ساخته شد. |
+| `e4a54faffbc9` | `gradle.properties` | heap پیش‌فرض Gradle روی ۲ گیگابایت و AndroidX فعال شد. |
+| `e25ccac54003` | `build.gradle` ریشه | Android Gradle Plugin نسخه 8.7.3 به‌صورت apply false تعریف شد. |
+| `73db7acf0f7b` | `settings.gradle` | مخزن‌های plugin و dependency، نام پروژه Taghvim و include ماژول app تعریف شدند. |
+
+**نکته ممیزی:** این commitها اسکلت build و manifest اولیه را تشکیل می‌دهند. تفاوت minSdk اولیه 23 با تغییر بعدی به 24 در commit `d8b5258e` باید به‌عنوان تصمیم سازگاری ثبت شود؛ دلیل فنی تغییر در diff آن commit توضیح داده نشده است. همچنین وجود targetSdk 35 بدون مشاهده manifest نهایی و تست runtime برای نتیجه‌گیری درباره مجوزهای اعلان کافی نیست.
+
+**پوشش به‌روز:** ۵۵ commit یکتا از تاریخچه ۷۰ commitی فعلی دارای بررسی مستقیم فایل/patch هستند؛ ۱۵ commit دیگر باقی مانده‌اند.
