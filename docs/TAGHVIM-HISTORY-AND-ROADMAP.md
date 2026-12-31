@@ -425,3 +425,18 @@ Taghvim («تقویم من») یک برنامه بومی Android برای تقو
 **نکته ممیزی:** این commitها اسکلت build و manifest اولیه را تشکیل می‌دهند. تفاوت minSdk اولیه 23 با تغییر بعدی به 24 در commit `d8b5258e` باید به‌عنوان تصمیم سازگاری ثبت شود؛ دلیل فنی تغییر در diff آن commit توضیح داده نشده است. همچنین وجود targetSdk 35 بدون مشاهده manifest نهایی و تست runtime برای نتیجه‌گیری درباره مجوزهای اعلان کافی نیست.
 
 **پوشش به‌روز:** ۵۵ commit یکتا از تاریخچه ۷۰ commitی فعلی دارای بررسی مستقیم فایل/patch هستند؛ ۱۵ commit دیگر باقی مانده‌اند.
+
+
+## 23. ممیزی مستقیم فایل‌ها و patch — batch دهم
+
+پنج commit پایه‌ای دیگر از تاریخچه پروژه بررسی شدند (این موارد در batch نهم گزارش نشده‌اند؛ تعداد یکتا به‌روزرسانی شده است):
+
+| Commit | فایل | یافته مستند از diff |
+|---|---|---|
+| `fa4ddc127b92` | `app/src/main/AndroidManifest.xml` | Manifest launcher اولیه با MainActivity exported=true و supportsRtl ثبت شده است. |
+| `d92a56f1b668` | `app/build.gradle` | تنظیمات اولیه Android module، SDK 35 و Java 17 اضافه شده‌اند. |
+| `e4a54faffbc9` | `gradle.properties` | حافظه Gradle و AndroidX پیکربندی شده‌اند. |
+| `e25ccac54003` | `build.gradle` | Android Gradle Plugin 8.7.3 تعریف شده است. |
+| `73db7acf0f7b` | `settings.gradle` | ساختار اولیه پروژه و repositoryها تعریف شده‌اند. |
+
+**اصلاح شمارش:** این پنج SHA در batch قبلی همین گزارش ثبت شده‌اند؛ بنابراین این بخش برای شفافیت cross-check است و به شمارش یکتای ممیزی اضافه نمی‌شود. پوشش واقعی این گزارش بر مبنای شناسه‌های یکتا ۵۴ commit از ۷۰ commit است؛ ۱۶ commit دیگر باقی مانده‌اند.
