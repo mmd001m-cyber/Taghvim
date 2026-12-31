@@ -32,7 +32,7 @@ public final class MainActivity extends Activity {
     private final Calendar calendar = Calendar.getInstance(new ULocale("fa_IR@calendar=persian"));
     private EventDatabase database;
     private HolidayCalendar holidayCalendar;
-    private LinearLayout root, daysPanel, eventsPanel;
+    private LinearLayout root, daysPanel, eventsPanel, notesPanel;
     private TextView monthTitle, selectedLabel, todayLabel;
     private int selectedDay;
     private int viewMode=0;
@@ -150,6 +150,19 @@ public final class MainActivity extends Activity {
         content.addView(agendaHeader);
         eventsPanel=new LinearLayout(this);eventsPanel.setOrientation(LinearLayout.VERTICAL);
         content.addView(eventsPanel,new LinearLayout.LayoutParams(-1,-2));
+
+        LinearLayout noteCard=new LinearLayout(this);noteCard.setOrientation(LinearLayout.VERTICAL);
+        noteCard.setPadding(dp(14),dp(10),dp(14),dp(10));noteCard.setBackground(shape(SURFACE,16));
+        LinearLayout noteHeader=new LinearLayout(this);noteHeader.setGravity(Gravity.CENTER_VERTICAL);
+        TextView noteTitle=label("یادداشت این روز",15,INK,true);noteTitle.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);
+        noteHeader.addView(noteTitle,new LinearLayout.LayoutParams(0,dp(42),1));
+        Button editNote=action("ویرایش یادداشت",false);editNote.setOnClickListener(v->showDailyNoteDialog());
+        noteHeader.addView(editNote,new LinearLayout.LayoutParams(-2,dp(38)));
+        noteCard.addView(noteHeader);
+        notesPanel=new LinearLayout(this);notesPanel.setOrientation(LinearLayout.VERTICAL);
+        noteCard.addView(notesPanel);
+        LinearLayout.LayoutParams noteParams=new LinearLayout.LayoutParams(-1,-2);noteParams.topMargin=dp(10);
+        content.addView(noteCard,noteParams);
 
         LinearLayout tools=new LinearLayout(this);tools.setGravity(Gravity.CENTER);
         Button backup=action("پشتیبان‌گیری",false),restore=action("بازیابی",false);
@@ -309,7 +322,35 @@ public final class MainActivity extends Activity {
                 LinearLayout.LayoutParams ip=new LinearLayout.LayoutParams(-1,-2);ip.bottomMargin=dp(8);eventsPanel.addView(item,ip);
             }
         }
+        renderDailyNote();
     }
+
+    private void renderDailyNote(){
+        if(notesPanel==null)return;
+        notesPanel.removeAllViews();
+        String note=database.noteForDay(year(),month(),selectedDay);
+        TextView body=label(note.isEmpty()?"برای این روز هنوز یادداشتی ثبت نشده است.":note,14,note.isEmpty()?MUTED:INK,false);
+        body.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);
+        body.setMinHeight(dp(48));
+        body.setTextIsSelectable(true);
+        notesPanel.addView(body,new LinearLayout.LayoutParams(-1,-2));
+    }
+
+    private void showDailyNoteDialog(){
+        EditText input=new EditText(this);
+        input.setGravity(Gravity.TOP|Gravity.RIGHT);
+        input.setMinLines(4);input.setMaxLines(10);input.setTextDirection(View.TEXT_DIRECTION_RTL);
+        input.setHint("یادداشت‌ها و کارهای این روز را بنویس...");
+        input.setText(database.noteForDay(year(),month(),selectedDay));
+        LinearLayout form=new LinearLayout(this);form.setOrientation(LinearLayout.VERTICAL);
+        form.setPadding(dp(16),dp(8),dp(16),dp(4));form.addView(input,new LinearLayout.LayoutParams(-1,-2));
+        new AlertDialog.Builder(this).setTitle("یادداشت روز")
+            .setView(form).setNegativeButton("انصراف",null)
+            .setNeutralButton("پاک کردن",(d,w)->{database.saveNote(year(),month(),selectedDay,"");renderDailyNote();})
+            .setPositiveButton("ذخیره",(d,w)->{database.saveNote(year(),month(),selectedDay,input.getText().toString());renderDailyNote();})
+            .show();
+    }
+
     private void showSearchDialog(){
         EditText query=new EditText(this);query.setSingleLine(true);query.setHint("عنوان رویداد را جستجو کن");
         new AlertDialog.Builder(this).setTitle("جستجوی رویداد").setView(query)
