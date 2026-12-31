@@ -67,9 +67,11 @@ jobs:
             APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)"
             if [ -n "$APKSIGNER" ] && "$APKSIGNER" verify "$APK" >/dev/null 2>&1; then
               echo "Release APK signature verified: $APK"
+              echo "signed" > "$RUNNER_TEMP/taghvim-signing-status"
               echo "SIGNING_STATUS=signed" >> "$GITHUB_STEP_SUMMARY"
             else
               echo "::warning::Release APK is present but unsigned: $APK"
+              echo "unsigned" > "$RUNNER_TEMP/taghvim-signing-status"
               echo "SIGNING_STATUS=unsigned" >> "$GITHUB_STEP_SUMMARY"
             fi
           else
@@ -87,3 +89,12 @@ jobs:
             app/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 30
+      - name: Enforce signed release for publishable build
+        if: always()
+        run: |
+          STATUS="$(cat "$RUNNER_TEMP/taghvim-signing-status" 2>/dev/null || echo missing)"
+          if [ "$STATUS" != "signed" ]; then
+            echo "::error::Publishable release is blocked: release APK is not signed with the configured release key (status: $STATUS). Debug/unsigned APKs are test artifacts only."
+            exit 1
+          fi
+          echo "Publishable release signing requirement satisfied."
