@@ -266,3 +266,14 @@ Taghvim («تقویم من») یک برنامه بومی Android برای تقو
 ### 10.4 وضعیت نتیجه تست
 
 این جدول صرفاً تاریخچه Git است. وجود commit با پیشوند `test` یا `ci` به معنی PASS نیست. نتیجه build و test باید از run متناظر GitHub Actions و log همان run استخراج شود.
+
+
+## 12. رخداد CI پس از ممیزی تاریخچه — 2026-12-31
+
+- Workflow: `Android CI and Release Candidate`
+- Run: [53032713120](https://github.com/mmd001m-cyber/Taghvim/actions/runs/53032713120)
+- شاخه: `main`؛ commit: `26d1b1f0e678518719cfca7604038b1f7fbd88b8`
+- وضعیت نهایی: `completed / failure`.
+- Job با نام `build` نیز failure شد؛ API فهرست Jobها `steps=[]` برگرداند. بنابراین از این run هیچ مرحله build/test قابل اثبات نیست و نمی‌توان گفت خطای Gradle یا کد برنامه رخ داده است.
+- این run در 2026-12-31T20:23:03Z شروع و در 20:23:07Z پایان یافته است.
+- نتیجه: شکست قبل از ثبت stepها؛ علت ریشه‌ای از داده‌های در دسترس این run مشخص نیست. این رخداد PASS محسوب نمی‌شود.
